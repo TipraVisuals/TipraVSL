@@ -1431,6 +1431,90 @@
       h2 { font-size: 24px; }
       .services-h2 { font-size: 28px; }
     }
+
+    /* =====================================================
+       APPLE-DESIGN CORRECTNESS LAYER
+       §1/§10 press feedback · §14 reduced motion / transparency / contrast · a11y focus
+    ===================================================== */
+
+    /* Kill the default grey tap flash; we provide our own feedback */
+    html { -webkit-tap-highlight-color: transparent; }
+
+    /* §1 Response — feedback on press, instant */
+    .btn-primary:active { transform: scale(0.97); }
+    .audio-btn:active { transform: scale(0.94); }
+    .footer-social:active { transform: scale(0.92); }
+
+    /* Keyboard focus (visible only for keyboard users) */
+    a:focus-visible,
+    button:focus-visible,
+    label:focus-visible,
+    .btn-primary:focus-visible,
+    .footer-social:focus-visible,
+    .audio-btn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    /* §14 Reduced motion — replace looping/oscillating motion with calm static/fades */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+
+      /* stop decorative oscillation (skill flags slow ~0.2Hz loops + moving surfaces) */
+      .float-card,
+      .process-blob { animation: none !important; }
+
+      /* one-way light sweep off */
+      .cta-sheen { display: none !important; }
+
+      /* scroll-reveal becomes an opacity cross-fade, no slide */
+      .reveal { transform: none !important; }
+      .visible {
+        transition: opacity 0.3s ease !important;
+        transform: none !important;
+      }
+
+      /* no hover/press lifts or tilts */
+      .card:hover,
+      .video-card:hover,
+      .service-card:hover,
+      .quote-card:hover,
+      .stats-item:hover,
+      .client-card:hover,
+      .btn-primary:hover,
+      .btn-primary:active,
+      .footer-social:hover { transform: none !important; }
+    }
+
+    /* §14 Reduced transparency — frost the glass into solid surfaces */
+    @media (prefers-reduced-transparency: reduce) {
+      .nav-inner,
+      .float-card,
+      .stats-item,
+      .eyebrow,
+      .process-chip {
+        background: var(--surface) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      .mobile-overlay {
+        background: var(--text-1) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+
+    /* §14 Increased contrast — give surfaces a defined border */
+    @media (prefers-contrast: more) {
+      .nav-inner,
+      .card,
+      .client-card,
+      .quote-card,
+      .stats-item,
+      .service-card { border: 1px solid var(--text-2); }
+      p, .hero-sub, .client-role, .quote-role { color: var(--text-1); }
+    }
   </style>
 </head>
 <body>
@@ -1976,6 +2060,7 @@
                 var target = parseFloat(m[1]);
                 var suffix = m[2];
                 var decimals = (m[1].split('.')[1] || '').length;
+                if (reduceMotion) { return; } /* keep the final value, skip the count-up */
                 var start = null;
                 function step(ts) {
                   if (!start) start = ts;
@@ -2003,6 +2088,7 @@
       }, { passive: true });
 
       var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       /* 8. MAGNETIC BUTTONS */
       if (canHover) {
@@ -2177,7 +2263,9 @@
           }
           requestAnimationFrame(tick);
         }
-        requestAnimationFrame(tick);
+        /* §14: only auto-scroll if the user hasn't asked for reduced motion;
+           otherwise it stays a plain manual swipe carousel */
+        if (!reduceMotion) requestAnimationFrame(tick);
       }
 
     }());
