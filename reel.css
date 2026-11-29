@@ -14,7 +14,7 @@
 .loop-caption strong{font-size:clamp(1.05rem,1.4vw,1.3rem);letter-spacing:-.03em;font-weight:750;transition:opacity .35s}
 .loop-caption a{flex:none;display:inline-flex;align-items:center;gap:.45rem;font-weight:700;color:var(--copper);font-size:.95rem}
 .loop-caption a i{width:0;height:0;border-top:.3rem solid transparent;border-bottom:.3rem solid transparent;border-left:.46rem solid currentColor}
-.loop-caption strong,.loop-caption span{transition:opacity .3s}
+.loop-caption strong,.loop-caption span{transition:opacity .18s ease-out}
 .loop-caption.swap strong,.loop-caption.swap span{opacity:0}
 /* Until the reel has laid itself out, show only the first film. */
 .loop-reel:not(.ready) .loop-card:not(:nth-of-type(1)){opacity:0}
@@ -30,6 +30,5 @@
 @media (prefers-reduced-motion:reduce){.loop-card{transition:none}}
 
 /* A soft blur on the films at full speed, as a camera would see them move. */
-.loop-reel.moving .loop-card video{animation:reel-blur 1200ms cubic-bezier(.65,0,.35,1)}
-@keyframes reel-blur{0%{filter:blur(0)}50%{filter:blur(1.8px)}100%{filter:blur(0)}}
-@media (prefers-reduced-motion:reduce){.loop-reel.moving .loop-card video{animation:none}}
+/* side cards are dimmed by a shade layer that fades, so the videos themselves are never filtered */
+.loop-card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#0b0806;opacity:var(--dim,0);transition:opacity 1200ms cubic-bezier(.65,0,.35,1);pointer-events:none}

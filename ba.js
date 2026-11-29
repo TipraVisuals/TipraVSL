@@ -1,6 +1,6 @@
 "use strict";
 // Before and after: in each comparison the raw take and the finished edit play in step. Drag to compare.
-// With sound on, what you hear follows the slider: more of the raw take, more of its sound.
+// The raw take is always silent; the sound button plays the finished edit's sound only.
 (() => {
   document.querySelectorAll(".ba").forEach(box => {
     const stage = box.querySelector(".ba-stage");
@@ -12,7 +12,6 @@
       cut = Math.max(0, Math.min(100, v));
       stage.style.setProperty("--cut", cut + "%");
       range.value = cut;
-      if (!fin.muted) { raw.volume = 1 - cut / 100; fin.volume = cut / 100; }
     }
     // Keep the two films in step by nudging the raw take's speed. Jump only when they are far apart, only to a point
     // the browser can actually reach, and never more than once every few seconds, so a slow jump can't turn into a loop.
@@ -69,7 +68,7 @@
     if (play) play.addEventListener("click", () => { if (watch && !userPaused) { userPaused = true; stop(); } else { userPaused = false; start(); } });
     if (sound) sound.addEventListener("click", () => {
       const on = fin.muted;
-      fin.muted = raw.muted = !on;
+      fin.muted = !on; raw.muted = true;
       sound.setAttribute("aria-pressed", String(on));
       sound.querySelector("span").textContent = on ? "Turn sound off" : "Turn sound on";
       set(cut);

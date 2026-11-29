@@ -1,8 +1,7 @@
 "use strict";
 // Opening reel. Nine films sit on a curved reel and glide one place at a time.
 // Each film plays a long passage straight through (it never cuts back); the first time a film
-// reaches the centre it arrives on its best moment. Movement is a CSS transition with a soft
-// motion blur at full speed, and the stacking order swaps halfway, where neighbours cross.
+// reaches the centre it arrives on its best moment. Movement is a CSS transition, and the stacking order swaps halfway, where neighbours cross.
 (() => {
   const reel = document.getElementById("loop-reel");
   if (!reel) return;
@@ -62,9 +61,9 @@
       const was = last[i];
       const jump = was !== null && Math.abs(pos - was) > 1.5;
       const a = Math.abs(pos);
-      card.style.transition = animate && !jump && !still ? `transform ${MOVE}ms ${EASE}, filter ${MOVE}ms ${EASE}` : "none";
+      card.style.transition = animate && !jump && !still ? `transform ${MOVE}ms ${EASE}` : "none";
       card.style.transform = transform(pos, w, k);
-      card.style.filter = a < .5 ? "none" : `saturate(.86) brightness(${lerp(BR, Math.min(a, 6)).toFixed(3)})`;
+      card.style.setProperty("--dim", a < .5 ? "0" : (1 - lerp(BR, Math.min(a, 6))).toFixed(3));
       // swap the stacking order halfway through the move, where the two cards cross
       const z = String(100 - Math.round(a * 10));
       clearTimeout(zTimers[i]);
@@ -97,7 +96,7 @@
         fullEl.href = card.href;
         caption.classList.remove("swap");
       }
-    }, 160);
+    }, 200);
     if (quote && card.dataset.quote) setTimeout(() => {
       qText.textContent = card.dataset.plain ? card.dataset.quote : "“" + card.dataset.quote + "”";
       qBy.textContent = card.dataset.by;
