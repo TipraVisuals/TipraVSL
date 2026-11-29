@@ -1,5 +1,5 @@
 "use strict";
-// Opening reel. Twelve films sit on a curved reel and glide one place at a time.
+// Opening reel. Nine films sit on a curved reel and glide one place at a time.
 // Each film plays a long passage straight through (it never cuts back); the first time a film
 // reaches the centre it arrives on its best moment. Movement is a CSS transition with a soft
 // motion blur at full speed, and the stacking order swaps halfway, where neighbours cross.
