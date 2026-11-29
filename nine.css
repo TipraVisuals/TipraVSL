@@ -74,3 +74,7 @@
 .voice-wave i{flex:1;min-width:2px;max-width:4px;border-radius:2px;background:#d8c7ae;transition:background .15s}
 .voice-wave i.on{background:var(--green)}
 .voice-card:hover .voice-wave i:not(.on){background:#cdb99c}
+/* Vertical (9:16) video review, phone-shaped */
+.review-video.tall{max-width:13.5rem}
+.review-video.tall .review-frame{aspect-ratio:9/16;border-radius:1.6rem;border:3px solid #211c19}
+@media (max-width:760px){.review-video.tall{max-width:12rem}}
