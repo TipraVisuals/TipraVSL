@@ -5,7 +5,7 @@
 /* fine moving film grain over every version */
 .panel-glow:after{content:"";position:absolute;inset:-50%;opacity:.09;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation:grain .9s steps(5) infinite}
+  }
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,1%)}100%{transform:translate(0,0)}}
 /* a soft light veil behind the headline keeps the words crisp */
 .panel-glow:before{content:"";position:absolute;left:50%;top:-8%;width:min(80rem,95%);height:58%;transform:translateX(-50%);background:radial-gradient(closest-side,#fbf8f2e6,#fbf8f200);z-index:2}

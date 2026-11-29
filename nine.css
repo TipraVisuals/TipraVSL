@@ -57,3 +57,15 @@
 .review-video.playing .review-play{display:none}
 .review-video figcaption{margin-top:.45rem;font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--copper)}
 @media (max-width:760px){.nine-row::before{inset:0 -.8rem}.quote-card,.review-video{max-width:none}}
+
+/* Voice notes play in place, above the row link */
+.voice-card{position:relative;z-index:2;display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:.8rem;margin:.75rem 0 0;max-width:26rem;padding:.7rem .95rem .6rem .7rem;border-radius:1rem;background:#fffaf2;border:1px solid #e6d6bf;box-shadow:0 .35rem 1rem -.7rem #2b1b0f55}
+.voice-play{width:2.6rem;height:2.6rem;border:0;border-radius:50%;background:var(--green);cursor:pointer;display:grid;place-items:center;transition:transform .15s ease,background .2s}
+.voice-play:hover{background:var(--green-hover)}.voice-play:active{transform:scale(.94)}
+.voice-play i{width:0;height:0;margin-left:.2rem;border-style:solid;border-width:.42rem 0 .42rem .7rem;border-color:transparent transparent transparent #fffaf2}
+.voice-card.playing .voice-play i{width:.7rem;height:.8rem;margin:0;border:0;border-left:.22rem solid #fffaf2;border-right:.22rem solid #fffaf2}
+.voice-track{height:.3rem;border-radius:1rem;background:#e6d6bf;overflow:hidden;cursor:pointer}
+.voice-fill{display:block;height:100%;width:0;background:var(--green);border-radius:inherit}
+.voice-time{font-size:.82rem;font-weight:650;color:#6d5642;font-variant-numeric:tabular-nums}
+.voice-card figcaption{grid-column:2 / 4;margin-top:.1rem;font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--copper)}
+@media (max-width:760px){.voice-card{max-width:none}}

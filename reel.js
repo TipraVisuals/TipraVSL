@@ -74,7 +74,7 @@
       card.setAttribute("aria-hidden", a < .5 ? "false" : "true");
       const v = card.querySelector("video");
       if (v) {
-        if (a >= 2.6) { if (!v.paused) setTimeout(() => { if (Math.abs(wrap(i - t)) >= 2.6) v.pause(); }, animate ? MOVE : 0); }
+        if (a >= 1.6) { if (!v.paused) setTimeout(() => { if (Math.abs(wrap(i - t)) >= 1.6) v.pause(); }, animate ? MOVE : 0); }
         else begin(card, pos);
       }
       if (jump) void card.offsetWidth;
@@ -156,7 +156,7 @@
   // the reel only plays while it is on screen
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(es => es.forEach(e => {
-      cards.forEach((c, i) => { const v = c.querySelector("video"); if (!v) return; if (!e.isIntersecting) v.pause(); else if (Math.abs(wrap(i - t)) < 2.6) v.play().catch(() => {}); });
+      cards.forEach((c, i) => { const v = c.querySelector("video"); if (!v) return; if (!e.isIntersecting) v.pause(); else if (Math.abs(wrap(i - t)) < 1.6) v.play().catch(() => {}); });
     })).observe(reel);
   }
   layout(false);

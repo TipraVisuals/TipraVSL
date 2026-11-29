@@ -392,3 +392,20 @@ document.querySelectorAll(".review-video").forEach(box => {
   button.addEventListener("click", () => { box.classList.add("playing"); video.play().catch(() => box.classList.remove("playing")); });
   video.addEventListener("play", () => box.classList.add("playing"));
 });
+const fmt = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const allMedia = () => document.querySelectorAll(".voice-card audio, .review-video video");
+document.querySelectorAll("[data-voice-card]").forEach(card => {
+  const audio = card.querySelector("audio"), btn = card.querySelector(".voice-play");
+  const fill = card.querySelector(".voice-fill"), time = card.querySelector(".voice-time"), track = card.querySelector(".voice-track");
+  const total = time.textContent;
+  btn.addEventListener("click", () => {
+    if (audio.paused) { allMedia().forEach(m => { if (m !== audio) m.pause(); }); audio.play().catch(() => {}); }
+    else audio.pause();
+  });
+  audio.addEventListener("play", () => { card.classList.add("playing"); btn.setAttribute("aria-label", btn.getAttribute("aria-label").replace("Play", "Pause")); });
+  audio.addEventListener("pause", () => { card.classList.remove("playing"); btn.setAttribute("aria-label", btn.getAttribute("aria-label").replace("Pause", "Play")); });
+  audio.addEventListener("timeupdate", () => { if (audio.duration) { fill.style.width = (audio.currentTime / audio.duration * 100) + "%"; time.textContent = fmt(audio.currentTime); } });
+  audio.addEventListener("ended", () => { fill.style.width = "0%"; time.textContent = total; audio.currentTime = 0; });
+  track.addEventListener("click", e => { const r = track.getBoundingClientRect(); const go = () => { audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; }; if (audio.duration) go(); else { audio.addEventListener("loadedmetadata", go, { once: true }); audio.load(); } });
+});
+document.querySelectorAll(".review-video video").forEach(v => v.addEventListener("play", () => allMedia().forEach(m => { if (m !== v) m.pause(); })));
