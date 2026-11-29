@@ -73,3 +73,13 @@ html:not([data-bg]) .panel-glow i:nth-child(1){background:radial-gradient(closes
 html:not([data-bg]) .panel-glow i:nth-child(2){background:radial-gradient(closest-side,var(--g2),transparent);opacity:calc(var(--gop) * .7)}
 html:not([data-bg]) .panel-glow i:nth-child(3){background:radial-gradient(closest-side,var(--g3),transparent)}
 html:not([data-bg]) .panel-glow i:nth-child(4){background:radial-gradient(closest-side,var(--g4),transparent)}
+
+/* Speed, 29 Nov. Blend modes make the phone re-mix every layer under them (videos included) on every frame,
+   so the glow layers are plain see-through colour and the grain is a flat overlay. On phones the glow holds still. */
+html:not([data-panel-off]) .panel-glow i{mix-blend-mode:normal!important;opacity:calc(var(--gop) * .8)}
+html:not([data-panel-off]) .panel-glow:after{mix-blend-mode:normal;opacity:.05}
+.panel-glow i{will-change:auto}
+@media (hover:none),(max-width:760px){
+  .panel-glow i,.panel-glow:after{animation:none!important}
+  .panel-glow:after{display:none}
+}

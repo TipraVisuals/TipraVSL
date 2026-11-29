@@ -32,3 +32,9 @@
 /* A soft blur on the films at full speed, as a camera would see them move. */
 /* side cards are dimmed by a shade layer that fades, so the videos themselves are never filtered */
 .loop-card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#0b0806;opacity:var(--dim,0);transition:opacity 1200ms cubic-bezier(.65,0,.35,1);pointer-events:none}
+/* phones: lighter shadows on the moving cards */
+@media (hover:none),(max-width:760px){.loop-card{box-shadow:0 1rem 2rem -1.2rem #00000099}}
+
+/* Each card carries its own perspective (in reel.js), so the reel itself is flat: Safari then stacks the cards
+   by z-index instead of slicing tilted cards into each other as they pass. */
+.loop-reel{perspective:none}

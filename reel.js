@@ -12,6 +12,7 @@
   const fullEl = document.getElementById("loop-full");
   const caption = document.querySelector(".loop-caption");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const PLAY = 1.6; // the centre video and its two neighbours play, so a video never jumps as it arrives
   const MOVE = 1200, HOLD = 4600, IDLE = 6000;
   const STEP = MOVE + HOLD;
   const EASE = "cubic-bezier(.65,0,.35,1)";
@@ -34,7 +35,7 @@
   function transform(pos, w, k) {
     const a = Math.min(Math.abs(pos), 6), s = Math.sign(pos);
     const x = lerp(X, a) * w * s * k, y = lerp(Y, a) * w / 100;
-    return `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(s * lerp(RZ, a)).toFixed(2)}deg) rotateY(${(-s * lerp(RY, a)).toFixed(2)}deg) scale(${lerp(SC, a).toFixed(3)})`;
+    return `perspective(1100px) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(s * lerp(RZ, a)).toFixed(2)}deg) rotateY(${(-s * lerp(RY, a)).toFixed(2)}deg) scale(${lerp(SC, a).toFixed(3)})`;
   }
   // A film starts so that its best moment (data-peak) plays when it first reaches the centre.
   function begin(card, pos) {
@@ -73,7 +74,7 @@
       card.setAttribute("aria-hidden", a < .5 ? "false" : "true");
       const v = card.querySelector("video");
       if (v) {
-        if (a >= 1.6) { if (!v.paused) setTimeout(() => { if (Math.abs(wrap(i - t)) >= 1.6) v.pause(); }, animate ? MOVE : 0); }
+        if (a >= PLAY) { if (!v.paused) setTimeout(() => { if (Math.abs(wrap(i - t)) >= PLAY) v.pause(); }, animate ? MOVE : 0); }
         else begin(card, pos);
       }
       if (jump) void card.offsetWidth;
@@ -155,7 +156,7 @@
   // the reel only plays while it is on screen
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(es => es.forEach(e => {
-      cards.forEach((c, i) => { const v = c.querySelector("video"); if (!v) return; if (!e.isIntersecting) v.pause(); else if (Math.abs(wrap(i - t)) < 1.6) v.play().catch(() => {}); });
+      cards.forEach((c, i) => { const v = c.querySelector("video"); if (!v) return; if (!e.isIntersecting) v.pause(); else if (Math.abs(wrap(i - t)) < PLAY) v.play().catch(() => {}); });
     })).observe(reel);
   }
   layout(false);
