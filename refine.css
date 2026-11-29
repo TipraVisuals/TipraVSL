@@ -18,13 +18,13 @@ body:before{content:"";position:fixed;left:0;right:0;top:0;height:calc(var(--mas
   background:linear-gradient(#fbf8f2 0%,#fbf8f2 30%,#fbf8f2f2 40%,#fbf8f2d1 50%,#fbf8f2a3 60%,#fbf8f26e 70%,#fbf8f23d 80%,#fbf8f217 90%,#fbf8f200 100%)}
 
 /* The name reads like the headline: plain word, then the copper italic. */
-.brand span em{font:italic 400 1.12em/1 var(--serif);letter-spacing:-.03em;color:var(--copper)}
+.brand span em{font:italic 400 1.254em/1 var(--serif);letter-spacing:-.01em;color:var(--copper)}
 
 /* The client line changes with each film. */
 .quote-hook{display:inline-flex;align-items:center;gap:.7rem;text-align:left;max-width:27rem;transition:opacity .35s}
 .quote-hook.swap{opacity:0}
 .quote-face{width:2.6rem;height:2.6rem;border-radius:50%;object-fit:cover;flex:none;border:2px solid #fff8ed;box-shadow:0 .3rem .8rem -.4rem #2b1b0f88}
-.quote-hook b{display:block;font:italic 400 1.08rem/1.25 var(--serif);letter-spacing:-.01em;color:#2d241c}
+.quote-hook b{display:block;font:500 1.02rem/1.35 Figtree,system-ui,sans-serif;letter-spacing:-.005em;color:#2d241c}
 .quote-hook small{display:block;margin-top:.15rem;font-size:.8rem;color:var(--muted)}
 .quote-hook .quote-hear{margin-left:.45rem;font-weight:700;color:var(--copper);text-decoration:underline;text-underline-offset:.2em}
 
@@ -33,10 +33,10 @@ body:before{content:"";position:fixed;left:0;right:0;top:0;height:calc(var(--mas
 .figures-label{font-size:.88rem;color:#6d5642}
 .figures-list{list-style:none;margin:.7rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,3vw,3rem)}
 .figures-list strong{display:block;font-size:clamp(2.4rem,3.6vw,3.4rem);line-height:1;font-weight:800;letter-spacing:-.065em;color:var(--ink)}
-.figures-list em{display:block;margin-top:.3rem;font:italic 400 clamp(1.2rem,1.65vw,1.55rem)/1.1 var(--serif);letter-spacing:-.02em;color:var(--copper)}
+.figures-list em{display:block;margin-top:.3rem;font:italic 400 clamp(1.344rem,1.848vw,1.736rem)/1.1 var(--serif);letter-spacing:-.01em;color:var(--copper)}
 
 /* Credits: the whole name is the emphasis. */
-.credit h3 em,.nine-row h3 em{font:italic 400 1em/1.02 var(--serif);letter-spacing:-.035em;color:var(--copper)}
+.credit h3 em,.nine-row h3 em{font:italic 400 1.12em/1.02 var(--serif);letter-spacing:-.01em;color:var(--copper)}
 .credit h3{font-size:clamp(1.9rem,2.9vw,2.75rem)}
 /* A straight cut between stills, never a double exposure. */
 .roll-screen figure>img+img{transition:none}

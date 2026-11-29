@@ -1,6 +1,5 @@
 @font-face{font-family:Figtree;src:url("assets/figtree.woff2") format("woff2");font-weight:400 900;font-display:swap}
-@font-face{font-family:DM Serif Display;src:url("assets/dm-serif-italic.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap}
-:root{--paper:#fbf8f2;--ink:#282119;--muted:#665a4e;--copper:#9b482a;--gold:#d3ad6e;--line:#e3d7c7;--sand:#f3eadb;--dark:#211c19;--serif:"DM Serif Display",Georgia,serif;color-scheme:light}
+:root{--paper:#fbf8f2;--ink:#282119;--muted:#665a4e;--copper:#9b482a;--gold:#d3ad6e;--line:#e3d7c7;--sand:#f3eadb;--dark:#211c19;--serif:"Instrument Serif",Georgia,serif;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.5 Figtree,Arial,sans-serif}
 html{scroll-padding-top:6rem}
@@ -25,7 +24,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,.
 .nav-brief,.pill.dark{background:var(--ink);color:#fffcf6;padding:.72rem 1.23rem}
 .nav-brief:hover,.pill.dark:hover{background:#4f392a}
 .eyebrow{text-transform:uppercase;font-size:.75rem;font-weight:750;letter-spacing:.17em;line-height:1.45;color:var(--copper)}
-h2 em,blockquote em{font:italic 400 1em/1 var(--serif);letter-spacing:-.055em;color:var(--copper)}
+h2 em,blockquote em{font:italic 400 1.12em/1 var(--serif);letter-spacing:-.01em;color:var(--copper)}
 .experience{position:relative;isolation:isolate;overflow:hidden;text-align:center;background:linear-gradient(#fbf8f2 0%,#faf6ef 62%,#f3e6d6 100%);padding:clamp(1.7rem,3.3vw,3.75rem) 0 clamp(1.6rem,2.7vw,2.8rem)}
 .hero-sky{pointer-events:none;position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 8% 65%,#e6bda463,transparent 41%),radial-gradient(ellipse at 96% 60%,#ddc49475,transparent 40%),radial-gradient(ellipse at center 95%,#fffaf1 12%,transparent 69%)}
 .hero-sky:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#a78a5d3e .65px,transparent .9px);background-size:16px 16px;mask-image:linear-gradient(transparent 0%,#0005 18%,#000 56%,transparent 93%)}

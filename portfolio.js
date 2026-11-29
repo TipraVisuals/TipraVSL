@@ -51,34 +51,6 @@ function embedFrame(url, title, className) {
 function postURL(id) {
   return "https://platform.twitter.com/embed/Tweet.html?id=" + id + "&theme=light&dnt=true";
 }
-const promoFrames = [
-  { art:"vp-launch", time:"00:03", caption:"A close-up of an illuminated keyboard." },
-  { art:"vp-11", time:"00:11", caption:"After Effects appears over the software interface." },
-  { art:"vp-19", time:"00:19", caption:"Four glowing product cards gather around the invitation to join." },
-  { art:"vp-25", time:"00:25", caption:"The cards open out to reveal the video library." }
-];
-function assetForFrame(art) {
-  return "assets/" + art + ".webp";
-}
-function makeFrameNotes() {
-  const disclosure = node("details", "", "frame-notes");
-  disclosure.append(node("summary", "Inspect four frames from the promo"));
-  const photo = node("img", "", "promo-still");
-  const caption = node("p");
-  const choices = node("div", "", "shot-picks");
-  function pick(i) {
-    photo.src = assetForFrame(promoFrames[i].art); photo.alt = promoFrames[i].caption;
-    caption.textContent = promoFrames[i].caption;
-    [...choices.children].forEach((button,j) => button.setAttribute("aria-pressed",String(i === j)));
-  }
-  promoFrames.forEach((frame,i) => {
-    const button = node("button",frame.time);button.type="button";
-    button.addEventListener("click",()=>pick(i));choices.append(button);
-  });
-  disclosure.append(photo,choices,caption);
-  disclosure.addEventListener("toggle",()=>{if(disclosure.open && !photo.getAttribute("src"))pick(0);});
-  return disclosure;
-}
 function playFilm(item) {
   const onYouTube = item.kind === "youtube";
   const time = item.start || 0;
@@ -91,7 +63,7 @@ function playFilm(item) {
   const links = node("div", "", "dialog-links");
   links.append(link(onYouTube ? "Watch on YouTube" : "Open Tipra’s original post", item.url));
   if (item.slug) links.append(link("Project notes", "work/" + item.slug + "/index.html"));
-  present(item.title, item.key === "vp" ? [frame, links, makeFrameNotes()] : [frame, links]);
+  present(item.title, [frame, links]);
 }
 function plainClick(e) {
   return !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && (e.button === 0 || e.button === undefined);
@@ -205,7 +177,7 @@ if (reel) {
       card.removeAttribute("data-return");
       if (oldPose !== "centre" && pose !== "centre" && oldPose !== pose) card.dataset.return = direction > 0 ? "right" : "left";
       card.dataset.pose = pose;
-      card.setAttribute("aria-label",(pose === "centre" ? "Watch full film, " : "Select film, ") + card.dataset.title);
+      card.setAttribute("aria-label",(pose === "centre" ? "Watch full video, " : "Select video, ") + card.dataset.title);
       chapters[i].setAttribute("aria-pressed",String(i === index));
       chapters[i].style.setProperty("--progress","0%");
     });
@@ -414,3 +386,9 @@ function filterWork(category) {
 }
 filters.forEach(b=>b.addEventListener("click",()=>filterWork(b.dataset.filter)));
 if(filters.length)filterWork("projects");
+document.querySelectorAll(".review-video").forEach(box => {
+  const video = box.querySelector("video"), button = box.querySelector(".review-play");
+  if (!video || !button) return;
+  button.addEventListener("click", () => { box.classList.add("playing"); video.play().catch(() => box.classList.remove("playing")); });
+  video.addEventListener("play", () => box.classList.add("playing"));
+});

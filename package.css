@@ -1,0 +1,36 @@
+/* One monthly package + How it works. Built from the site's own pieces:
+   edit-head header, cream card surface, green kit ticks, pill buttons. */
+.package,.how{padding-block:clamp(3.3rem,7.3vw,7.4rem)}
+.package{padding-top:0}
+.package .edit-wrap,.how .edit-wrap{width:min(100% - clamp(2.2rem,6vw,7rem),60rem);margin:auto}
+
+.pkg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,2.4vw,1.6rem);margin-top:clamp(1.2rem,2.4vw,2rem)}
+.pkg-card{display:flex;flex-direction:column;gap:1.2rem;padding:clamp(1.4rem,2.6vw,2rem);border-radius:clamp(1.2rem,2.4vw,2rem);background:#fffaf2;border:1px solid #e6d6bf;box-shadow:0 1.4rem 2.8rem -1.9rem #2b1b0f80}
+.pkg-card.featured{border:2px solid var(--green);box-shadow:0 1.6rem 3rem -1.8rem #1f4d3d99}
+.pkg-card header{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+.pkg-card h3{font-size:clamp(1.7rem,2.6vw,2.3rem);font-weight:800;letter-spacing:-.04em;line-height:1}
+.pkg-tag{flex:none;padding:.32rem .7rem;border-radius:8rem;background:var(--green);color:#fbf8f2;font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.pkg-card ul{list-style:none;margin:0;padding:0;display:grid;gap:.85rem;flex:1}
+.pkg-card li{display:flex;align-items:flex-start;gap:.7rem;font-size:1rem;line-height:1.4;font-weight:550;color:#2d241c}
+.pkg-card li svg{flex:none;width:1.3rem;height:1.3rem;margin-top:.1rem;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pkg-cta{align-self:flex-start}
+.pkg-card.featured .pkg-cta{background:var(--green)}
+.pkg-card.featured .pkg-cta:hover{background:var(--green-hover)}
+.pkg-note{margin-top:1.2rem;color:#7a6b5d;font-size:.95rem;line-height:1.5;max-width:38rem}
+
+.how{padding-top:0}
+.package h2,.how h2{font-size:clamp(2.8rem,5.3vw,5.9rem);line-height:.98;letter-spacing:-.075em;font-weight:720}
+.package .edit-head{margin-bottom:0}
+.how h2{margin:0 0 clamp(1.2rem,2.4vw,2rem)}
+.how h2 em{font:italic 400 1.12em/1 var(--serif);letter-spacing:-.01em;color:var(--copper)}
+.how-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,2.4vw,1.6rem)}
+.how-steps li{padding:clamp(1.2rem,2.2vw,1.6rem);border-radius:clamp(1.1rem,2vw,1.6rem);background:#f3e9dc}
+.how-num{display:block;font:italic 400 2.1rem/1 var(--serif);letter-spacing:-.01em;color:var(--green)}
+.how-steps h3{margin-top:.7rem;font-size:1.2rem;font-weight:800;letter-spacing:-.02em}
+.how-steps p{margin-top:.35rem;color:#5d5045;line-height:1.45;font-size:.98rem}
+
+@media (max-width:760px){
+  .package .edit-head p{margin-top:.6rem}
+  .pkg-grid,.how-steps{grid-template-columns:1fr}
+  .pkg-cta{align-self:stretch;text-align:center}
+}

@@ -32,7 +32,7 @@
 .offers{display:grid;grid-template-columns:minmax(0,18rem) minmax(0,1fr);gap:clamp(1.5rem,3.5vw,3.5rem);align-items:start}
 .offer-tabs{display:flex;flex-direction:column;gap:.55rem;position:sticky;top:calc(var(--mast,5rem) + 1rem)}
 .offer-tabs button{display:block;text-align:left;border:0;border-radius:1.2rem;padding:1rem 1.15rem;background:#f3e9dc;color:var(--ink);transition:background .3s,color .3s,transform .3s}
-.offer-tabs button strong{display:block;font:italic 400 1.55rem/1.05 var(--serif);letter-spacing:-.02em}
+.offer-tabs button strong{display:block;font:italic 400 1.736rem/1.05 var(--serif);letter-spacing:-.01em}
 .offer-tabs button span{display:block;margin-top:.3rem;font-size:.9rem;color:#6d5642}
 .offer-tabs button[aria-selected=true]{background:var(--green);color:#fbf8f2;transform:translateX(.35rem)}
 .offer-tabs button[aria-selected=true] span{color:#d8eadf}
@@ -110,7 +110,7 @@
 .offers{display:block!important}
 .offer-tabs{position:static!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:.4rem clamp(1.2rem,3vw,2.6rem);margin:0 0 clamp(1.2rem,2.4vw,2rem)!important;padding:0 0 .2rem!important;border-bottom:1px solid #e3d5c2;overflow:visible!important}
 .offer-tabs button{position:relative;background:none!important;border:0!important;border-radius:0!important;padding:.3rem 0 .85rem!important;transform:none!important;text-align:left!important;
-  font:italic 400 clamp(1.3rem,2.4vw,2.1rem)/1.05 var(--serif);letter-spacing:-.02em;color:#a3958a!important;cursor:pointer;transition:color .3s}
+  font:italic 400 clamp(1.456rem,2.688vw,2.352rem)/1.05 var(--serif);letter-spacing:-.01em;color:#a3958a!important;cursor:pointer;transition:color .3s}
 .offer-tabs button:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .offer-tabs button[aria-selected=true]{color:var(--ink)!important}
 .offer-tabs button[aria-selected=true]:after{transform:scaleX(1)}
