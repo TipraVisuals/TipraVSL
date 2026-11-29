@@ -145,3 +145,7 @@
   .offer:has(.ba.tall) > .ba.tall{justify-self:start;width:min(15.5rem,calc((100vh - 26rem) * .5625));max-width:none}
 }
 .ba-credit a,.offer-note a{white-space:nowrap}
+/* brief buffering wait before a comparison starts */
+.ba.ba-loading .ba-stage::after{content:"";position:absolute;left:50%;top:50%;width:2.2rem;height:2.2rem;margin:-1.1rem 0 0 -1.1rem;border-radius:50%;border:3px solid #fff8ed66;border-top-color:#fff8ed;animation:ba-spin .8s linear infinite;z-index:5;pointer-events:none}
+@keyframes ba-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ba.ba-loading .ba-stage::after{animation:none;border-color:#fff8ed}}

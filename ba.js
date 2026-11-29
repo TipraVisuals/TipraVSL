@@ -44,8 +44,20 @@
       sync();
     }
     function label() { if (play) play.querySelector("span").textContent = userPaused || !watch ? "Play" : "Pause"; }
-    function start() { raw.currentTime = fin.currentTime; raw.playbackRate = 1; heldFin = heldRaw = false; Promise.all([fin.play(), raw.play()]).catch(() => {}); clearInterval(watch); watch = setInterval(tick, 250); label(); }
-    function stop() { clearInterval(watch); watch = 0; heldFin = heldRaw = false; fin.pause(); raw.pause(); label(); }
+    // Start only once both films can play through, so a slow connection gives one short wait instead of repeated stalls.
+    let waiting = 0;
+    function begin() { raw.currentTime = fin.currentTime; raw.playbackRate = 1; heldFin = heldRaw = false; Promise.all([fin.play(), raw.play()]).catch(() => {}); clearInterval(watch); watch = setInterval(tick, 250); label(); }
+    function start() {
+      if (fin.readyState >= 4 && raw.readyState >= 4) { begin(); return; }
+      if (waiting) return;
+      box.classList.add("ba-loading");
+      const done = () => { if (!waiting) return; clearTimeout(waiting); waiting = 0; box.classList.remove("ba-loading"); fin.removeEventListener("canplaythrough", check); raw.removeEventListener("canplaythrough", check); if (!userPaused) begin(); };
+      const check = () => { if (fin.readyState >= 4 && raw.readyState >= 4) done(); };
+      fin.addEventListener("canplaythrough", check); raw.addEventListener("canplaythrough", check);
+      waiting = setTimeout(done, 7000);
+      [fin, raw].forEach(v => { if (v.readyState < 3) v.load(); });
+    }
+    function stop() { if (waiting) { clearTimeout(waiting); waiting = 0; box.classList.remove("ba-loading"); } clearInterval(watch); watch = 0; heldFin = heldRaw = false; fin.pause(); raw.pause(); label(); }
     box.baStart = () => { if (!userPaused) { fin.preload = raw.preload = "auto"; start(); } };
     box.baStop = stop;
     range.addEventListener("input", () => set(Number(range.value)));
