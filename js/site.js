@@ -31,11 +31,11 @@
 
   // which section is on screen: marks the tab on phones
   const tabs = all('#nav nav a'), spots = tabs.map(t => $(t.hash));
-  const mark = () => { const y = innerHeight * .45; let at = -1; spots.forEach((s, i) => { if (s.getBoundingClientRect().top <= y) at = i; }); if ($('#contact').getBoundingClientRect().top <= y) at = -1; tabs.forEach((t, i) => i === at ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')); };
+  const mark = () => { const y = innerHeight * .72; let at = -1; spots.forEach((s, i) => { if (s.getBoundingClientRect().top <= (i ? y : innerHeight * .45)) at = i; }); if ($('#contact').getBoundingClientRect().top <= y) at = -1; tabs.forEach((t, i) => i === at ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')); };
   let due = 0; addEventListener('scroll', () => { due ||= requestAnimationFrame(() => { due = 0; mark(); }); }, { passive: true }); mark();
 
   // Followings, read from each client's own public page on 29 Dec 2026
-  $('#faces').innerHTML = [['alexcosta', 'Alex Costa', '4.16M', 'YouTube'], ['ruri', 'Ruri Ohama', '1.55M', 'YouTube'], ['benkelly', 'Ben Kelly', '865K', 'Instagram'], ['jackcole', 'Jack Cole', '486K', 'YouTube'], ['camilo', 'Camilo Castaneda', '158K', 'YouTube'], ['joshlyons', 'Josh Lyons', '151K', 'Instagram']]
+  $('#faces').innerHTML = [['alexcosta', 'Alex Costa', '4.16M', 'YouTube'], ['ruri', 'Ruri Ohama', '1.55M', 'YouTube'], ['benkelly', 'Ben Kelly', '865K', 'Instagram'], ['jackcole', 'Jack Cole', '486K', 'YouTube'], ['camilo2', 'Camilo Castaneda', '158K', 'YouTube'], ['joshlyons', 'Josh Lyons', '151K', 'Instagram']]
     .map(([i, n, f, on]) => `<li><img src="img/${i}.jpg" alt=""><b>${f}</b><span>${n}<small>${on}</small></span></li>`).join('');
 
   // moving work
@@ -90,17 +90,17 @@
   const reel = $('#reel'), more = $('#more'), cards = [...more.children], rest = $('#rest'), kinds = ['All', F, C, H, I, S, M, D].filter(k => k === 'All' || ads.filter(a => a.includes(k)).length > 2); let kind = 'All', open = false;
   const sort = () => {
     let n = 0; const full = kind === 'All'; reel.hidden = !full; rest.hidden = !full || open;
-    cards.forEach((f, i) => { const on = full ? i > 3 && (open || i < 22) : ads[i].includes(kind); f.hidden = !on; n += on; if (!on) f.querySelector('video').pause(); });
+    cards.forEach((f, i) => { const on = full ? i > 3 && (open || i < 22) : ads[i].includes(kind); f.hidden = !on; n += on; if (!on) QUIET.stop(f.querySelector('video')); });
     more.classList.toggle('few', n < 5); more.setAttribute('aria-label', `${n} vertical ads`);
     all('#kinds button').forEach(b => b.setAttribute('aria-pressed', b.textContent === kind));
   };
   $('#kinds').innerHTML = kinds.map(k => `<button>${k}</button>`).join('');
   all('#kinds button').forEach(b => { b.onclick = () => { kind = b.textContent; sort(); more.scrollLeft = 0; }; });
   rest.textContent = `Show all ${ads.length} ads`; rest.onclick = () => { open = true; sort(); cards[22].querySelector('button')?.focus({ preventScroll: true }); }; sort();
-  const see = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting && !calm) { v.play().catch(() => { }); } else v.pause(); }), { threshold: .55 });
+  const see = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting && !calm) QUIET.play(v); else QUIET.stop(v); }), { threshold: .55 });
   all('video[data-loop]').forEach(v => { v.muted = true; see.observe(v); });
   // a tap starts the ad again from the top, with sound and controls
-  all('.reel button').forEach(b => { b.onclick = () => { const v = b.previousElementSibling; see.unobserve(v); v.controls = true; v.loop = v.muted = false; v.src = v.dataset.full; v.play().catch(() => { }); v.focus(); b.remove(); }; });
+  all('.reel button').forEach(b => { b.onclick = () => { const v = b.previousElementSibling; see.unobserve(v); QUIET.drop(v); v.controls = true; v.loop = v.muted = false; v.src = v.dataset.full; v.play().catch(() => { }); v.focus(); b.remove(); }; });
 
   const Y = 'https://www.youtube.com/watch?v=';
   const films = [
@@ -114,7 +114,8 @@
   peek.insertAdjacentHTML('afterbegin', films.map(([i]) => `<img src="img/${i}" alt="" loading="lazy">`).join(''));
   const shots = [...peek.querySelectorAll('img')], pick = n => { links.forEach((l, i) => l.classList.toggle('on', i === n)); shots.forEach((m, i) => m.classList.toggle('on', i === n)); };
   pick(0);
-  const halt = () => { if (!film) return; film.remove(); film = null; peek.classList.remove('playing'); if (peek.parentNode !== home) home.prepend(peek); };
+  const tube = $('.tube'), untube = () => { tube.querySelector('iframe')?.remove(); };
+  const halt = () => { untube(); if (!film) return; film.remove(); film = null; peek.classList.remove('playing'); if (peek.parentNode !== home) home.prepend(peek); };
   const play = n => {
     halt(); pick(n); all('audio,video[controls]').forEach(o => o.pause());
     if (innerWidth <= 860) links[n].parentNode.prepend(peek);
@@ -123,6 +124,7 @@
   };
   const inside = !/claudeusercontent\.com$/.test(location.hostname);   // the claude.ai preview blocks YouTube players, there a click opens YouTube
   links.forEach((a, n) => { a.onmouseenter = a.onfocus = () => film || pick(n); a.onclick = e => { if (!inside || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); play(n); }; });
+  tube.onclick = e => { if (!inside || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); halt(); all('audio,video[controls]').forEach(o => o.pause()); const f = document.createElement('iframe'); f.title = 'Buying a business with $0 down'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.src = `https://www.youtube-nocookie.com/embed/${tube.dataset.yt}?autoplay=1&rel=0&playsinline=1`; tube.append(f); };
   peek.querySelector('button').onclick = () => links[shots.findIndex(m => m.classList.contains('on'))].click();
   document.addEventListener('play', e => { if (e.target.controls || e.target.tagName === 'AUDIO') halt(); }, true);
 
@@ -178,7 +180,7 @@
   // Each half has its own layer that is painted once per video frame. Dragging only moves the edge between them, it paints nothing.
   all('.compare').forEach(box => {
     const [raw, fin] = box.querySelectorAll('canvas'), cut = box.querySelector('input'), w = fin.width, h = fin.height, wide = w > h, opt = { alpha: false, desynchronized: false }, gr = raw.getContext('2d', opt), gf = fin.getContext('2d', opt);
-    const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'none'; v.src = box.dataset.src;
+    const v = QUIET.make(box.dataset.src, box);
     let on = false, id = 0; const next = v.requestVideoFrameCallback ? f => v.requestVideoFrameCallback(f) : requestAnimationFrame, stop = n => v.cancelVideoFrameCallback ? v.cancelVideoFrameCallback(n) : cancelAnimationFrame(n);
     const paint = () => { if (v.readyState < 2) return; gf.drawImage(v, wide ? 0 : w, wide ? h : 0, w, h, 0, 0, w, h); gr.drawImage(v, 0, 0, w, h, 0, 0, w, h); box.classList.add('live'); };
     const loop = () => { paint(); stop(id); if (on) id = next(loop); };
@@ -190,7 +192,7 @@
     box.onpointerdown = e => { if (e.button) return; hold = e.pointerId; x0 = e.clientX; y0 = e.clientY; going = e.pointerType === 'mouse'; box.setPointerCapture(hold); if (e.pointerType === 'mouse') { e.preventDefault(); cut.focus({ preventScroll: true }); to(e); } };
     box.onpointermove = e => { if (e.pointerId !== hold) return; const dx = Math.abs(e.clientX - x0); if (!going && dx > 5 && dx > Math.abs(e.clientY - y0)) going = true; if (going) to(e); };
     box.onpointerup = e => { if (e.pointerId === hold && (going || Math.hypot(e.clientX - x0, e.clientY - y0) < 8)) to(e); hold = null; }; box.onpointercancel = () => { hold = null; };
-    new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) { if (calm) { v.preload = 'auto'; v.load(); } else v.play().catch(() => { }); loop(); } else v.pause(); }).observe(box);
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) { if (calm) { v.preload = 'auto'; v.load(); } else QUIET.play(v); loop(); } else QUIET.stop(v); }).observe(box);
   });
 
   // Icons in the service lists. The part marked r is red.
@@ -222,6 +224,6 @@
     new IntersectionObserver(([e], o) => {
       if (!e.isIntersecting) return; o.disconnect();
       const f = document.createElement('iframe'); f.title = 'Pick a time for your call'; f.src = `${url}?embed_type=Inline&embed_domain=${encodeURIComponent(location.hostname || 'tipravisuals.com')}&primary_color=ff3b30&text_color=0b0b0c`; box.append(f); setTimeout(fail, 9000);
-    }, { rootMargin: '900px 0px' }).observe(box);
+    }, { rootMargin: '3200px 0px' }).observe(box);
   }
 }

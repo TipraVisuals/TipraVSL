@@ -4,7 +4,7 @@
   const canvas = document.getElementById('stage');
   const story = document.getElementById('story');
   const contact = document.getElementById('contact'), open = document.getElementById('open');
-  const css = getComputedStyle(document.documentElement), tone = n => new THREE.Color(css.getPropertyValue(n).trim()), B = window.BRAND;
+  const css = getComputedStyle(document.documentElement), SAFE = { '--paper': '#e9e9e8', '--ink': '#0b0b0c', '--red': '#ff3b30' }, tone = n => new THREE.Color(css.getPropertyValue(n).trim() || SAFE[n]), B = window.BRAND;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let R;
   try { R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); if (!R.capabilities.isWebGL2) throw 0; }
@@ -59,7 +59,7 @@
     markPts.step = step / 130;
   }
   const shape = document.createElement('canvas'); shape.width = shape.height = 1024;
-  { const g = shape.getContext('2d'), [vx, vy, vw, vh] = B.view, k = 254 / Math.max(vw, vh) * 1024 / 260; g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024); g.fillStyle = '#fff'; g.translate(512 - (vx + vw / 2) * k, 512 - (vy + vh / 2) * k); g.scale(k, k); g.fill(new Path2D(B.mark)); if (B.accent) g.fill(new Path2D(B.accent)); }
+  { const g = shape.getContext('2d'), [vx, vy, vw, vh] = B.view, k = 254 / Math.max(vw, vh) * 1024 / 260; g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024); g.fillStyle = '#f00'; g.globalCompositeOperation = 'lighter'; g.translate(512 - (vx + vw / 2) * k, 512 - (vy + vh / 2) * k); g.scale(k, k); g.fill(new Path2D(B.mark)); if (B.accent) { g.fillStyle = '#0f0'; g.fill(new Path2D(B.accent)); } }   // red channel: the T, green channel: the red stroke
   const outline = new THREE.CanvasTexture(shape); outline.minFilter = THREE.LinearFilter; outline.generateMipmaps = false;
   // mix so neighbours in one shape come from everywhere in the others
   const order = [...Array(N).keys()]; for (let i = N - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1));[order[i], order[j]] = [order[j], order[i]]; }
@@ -84,11 +84,10 @@
 
   const small = R.capabilities.maxTextureSize < 4096 || tall;
   const L = new THREE.TextureLoader();
-  const atlas = L.load(small ? 'img/atlas-s.webp' : 'img/atlas.webp', () => { loaded = performance.now(); canvas.classList.add('on'); }, undefined, () => document.documentElement.classList.add('no-gl'));
-  atlas.anisotropy = 8; let loaded = 0;
+  const atlas = L.load(small ? 'img/atlas-s.webp' : 'img/atlas.webp', () => { loaded = performance.now(); canvas.classList.add('on'); R.initTexture(atlas); R.compile(scene, cam); }, undefined, () => document.documentElement.classList.add('no-gl'));
+  atlas.anisotropy = tall ? 2 : 8; let loaded = 0;
   const still = L.load(tall ? 'img/wall-tall.jpg' : 'img/wall-wide.jpg', t => R.initTexture(t)); still.minFilter = THREE.LinearFilter; still.generateMipmaps = false;
-  const video = document.createElement('video'); video.muted = video.loop = video.playsInline = true; video.setAttribute('playsinline', ''); video.preload = 'none';
-  video.src = tall ? 'media/ad-raw-finished.mp4' : 'media/raw-finished.mp4';
+  const video = QUIET.make(tall ? 'media/ad-raw-finished.mp4' : 'media/raw-finished.mp4', document.body);
   const film = new THREE.VideoTexture(video); film.minFilter = THREE.LinearFilter;
 
   const PEAKS = [4,9,7,61,53,26,41,86,88,20,8,4,43,24,11,60,24,11,53,30,51,62,100,100,93,49,34,11,61,62,16,8,19,39,36,11,8,15,31,51,33,50,71,75,40,8,4,46,70,50,25,28,17,4,18,73,50,5,3,21,17,4,27,21,14,6,39,96,55,42,29,78,75,14,7,29,25,30,25,9,4,32,11,17,51,38,59,49,25,4,12,21,22,13,91,74,83,57,46,17,58,84,45,15,6,21,29,82,60,64,66,62,42,10,3,11,10,14,92,80,77,62,66,18,32,71,77,57];
@@ -143,7 +142,7 @@
         vec3 c2w=(M2*vec4(c2,1.)).xyz; o2=mat3(M2)*o2;
         // the mark
         vec3 c3=(M3*vec4(p3.xy,sin(time*.6+rand.x*6.28)*.02*(1.-p3.z),1.)).xyz;
-        vec3 o3=mat3(M3)*(ry(sin(time*.5+rand.y*6.28)*.16*(1.-p3.z))*(q*vec3(dotS*1.04,dotS*.76,1.)));
+        vec3 o3=mat3(M3)*(ry(sin(time*.5+rand.y*6.28)*.16*(1.-p3.z))*(q*vec3(dotS*1.08,dotS*.78,1.)));
         float a = kind.x<.5?A.x:(kind.x<1.5?A.y:A.z);
         float t1 = ez(a*1.6-(kind.y*.35+rand.x*.25));
         float t2 = ez(B*1.7-(rand.y*.45+wall.y/grid.y*.25));
@@ -158,10 +157,10 @@
         gl_Position = projectionMatrix*mv;
         vUv=uv; vCell=cell; vWall=wall; vFlip=fl; vZ=-mv.z;
         vPic=t2*(1.-t3); vAudio=aud*t1*(1.-smoothstep(.25,.6,t2)); vWave=(p1.w+uv.x)*.09;
-        vRound=(1.-t2*(1.-t3)*seam)*mix(1.,.6,t1)*(1.-.7*t3);
+        vRound=(1.-t2*(1.-t3)*seam)*mix(1.,.6,t1)*(1.-t3);
         vSize=vec2(1.78*mix(1.,w1,t1),1.);
         vec3 n = normalize(cross(of+vec3(1e-5), vec3(0.,1.,0.)));
-        vLight = 1.; vRed = t3*p3.z; vMark = vec3(p3.xy+q.xy*vec2(dotS*1.04,dotS*.76), smoothstep(.9,.995,t3));
+        vLight = 1.; vRed = t3*p3.z; vMark = vec3(p3.xy+q.xy*vec2(dotS*1.08,dotS*.78), smoothstep(.9,.995,t3));
         vLight -= clamp(br,0.,1.)*.12;
         vZ = mix(vZ,0.,max(max(t1*.0,t2),t3));
       }`,
@@ -171,8 +170,8 @@
       void main(){
         vec2 s=(vUv-.5)*vSize; float r=.07*vRound;
         vec2 e=abs(s)-vSize*.5+r; float sd=length(max(e,0.))+min(max(e.x,e.y),0.)-r;
-        float al=1.; if(r>.004) al=1.-smoothstep(-fwidth(sd),fwidth(sd)*.2,sd);
-        if(vMark.z>.0){ float m=texture2D(outline,vMark.xy*.5+.5).r; al*=mix(1.,smoothstep(.5-fwidth(m)*.7,.5+fwidth(m)*.7,m),vMark.z); }
+        float al=1., inRed=vRed; if(r>.004) al=1.-smoothstep(-fwidth(sd),fwidth(sd)*.2,sd);
+        if(vMark.z>.0){ vec2 o=texture2D(outline,vMark.xy*.5+.5).rg; float m=max(o.r,o.g); inRed=mix(vRed,step(o.r,o.g),vMark.z); al*=mix(1.,smoothstep(.5-fwidth(m)*.7,.5+fwidth(m)*.7,m),vMark.z); }
         if(al<.02) discard;
         vec2 u=vUv; bool back=!gl_FrontFacing; if(back) u.x=1.-u.x;
         vec2 g=vec2(12.,22.), i=mix(vec2(.006),vec2(.994),u);
@@ -189,7 +188,7 @@
           vec3 v=texture2D(film,fuv).rgb*(1.-.5*sin(vFlip*3.14159));
           col=mix(col,v,smoothstep(.35,.7,vPic));
         }
-        col=mix(col,accent,vRed); col*=vLight;
+        col=mix(col,accent,inRed); col*=vLight;
         float f=smoothstep(fog.x,fog.y,vZ); col=mix(col,bg,f);
         gl_FragColor=vec4(col,al);
       }`
@@ -204,10 +203,10 @@
   const s = new THREE.Shape(); s.moveTo(-.13, .2); s.lineTo(.13, .2); s.lineTo(.13, .04); s.lineTo(0, -.12); s.lineTo(-.13, .04); const tip = new THREE.Mesh(new THREE.ShapeGeometry(s), red);
   head.add(line, tip); scene.add(head);
 
-  let p = -1, end = 0, slow = 0, quality = 1, clock = 0, last = 0, playing = false, usesFilm = false;
+  let skip = 0, seen = '', p = -1, end = 0, slow = 0, quality = 1, clock = 0, last = 0, playing = false, usesFilm = false;
   const screenEl = story.querySelector('.screen'); let vis = 1, W = 0, H = 0, fullW = 0, fullH = 0;
   const place = (m, x, y, z, rx, ry, rz, k) => m.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(k, k, k));
-  const ratio = () => Math.min(devicePixelRatio || 1, W < 800 ? 2 : 1.75) * quality;
+  const ratio = () => Math.min(devicePixelRatio || 1, W < 800 ? 1.6 : 1.75) * quality;
   function size() {
     // measure the canvas itself: on phones it is taller than the visible part while the address bar shows
     const w = canvas.clientWidth, h = canvas.clientHeight; vis = Math.min(1, screenEl.clientHeight / h) || 1; if (w === W && h === H) return;
@@ -216,7 +215,7 @@
     const a = W / H; U.ring.value.set(clamp(5.2 * a, 3.3, 10), a < .8 ? 5.4 : 5.5, a < .8 ? 1.15 : 1.25, 0);
     fullH = 2 * Math.tan(25 * Math.PI / 180) * 10; fullW = fullH * a;
   }
-  addEventListener('resize', size); size();
+  addEventListener('resize', size); size(); window.ResizeObserver && new ResizeObserver(size).observe(canvas);
 
   let mx = 0, my = 0, cx = 0, cy = 0;
   if (!calm) addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / W - .5; my = e.clientY / H - .5; } }, { passive: true });
@@ -235,16 +234,19 @@
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
     if (!loaded || document.hidden) return;
     // a slow graphics card gets a slightly smaller picture instead of a stutter
-    slow = clamp(slow + (dt > .024 ? 1 : -.5), 0, 60); if (slow === 60 && quality > .6) { quality *= .8; slow = 0; R.setPixelRatio(ratio()); }
+    slow = clamp(slow + (dt > .036 ? 1 : -.5), 0, 60); if (slow === 60 && quality > .6) { quality *= .8; slow = 0; R.setPixelRatio(ratio()); }
     const box = contact.getBoundingClientRect(), sBox = story.getBoundingClientRect();
     const inStory = sBox.bottom > 0 && (sBox.top < innerHeight || open.getBoundingClientRect().bottom > 0), inEnd = box.top < innerHeight;
-    if (!inStory && !inEnd) { if (playing) { video.pause(); playing = false; } p = target(); speed = 0; slow = 0; return; }
+    if (!inStory && !inEnd) { if (playing) { QUIET.stop(video); playing = false; } p = target(); speed = 0; slow = 0; return; }
     const t = target(); if (p < 0 || calm) p = t; const before = p, most = t < p ? .55 : t > .8 && p < .5 ? .36 : .175;
     speed += (clamp((t - p) * 5, -.55, most) - speed) * (1 - Math.exp(-dt * 6)); p = clamp(p + speed * dt);
     drift = p > .3 && p < .7 ? drift + dt * .5 : p < .05 ? 0 : drift;
     clock += dt * (calm ? 0 : 1) + Math.abs(p - before) * (p < .3 ? 90 : 0);
     const eT = inStory ? 0 : seg(innerHeight - box.top, innerHeight * .04, innerHeight * .62); end += (eT - end) * (1 - Math.exp(-dt * 4)); if (inStory) end = 0;
     const q = inStory ? p : 0;
+
+    // nothing on the move: every second frame is enough, which keeps phones cool and the scrolling smooth
+    const still2 = Math.abs(p - before) < 1e-5 && (inStory ? p > .7 : end > .995 || end < .001), at = sBox.top + '/' + box.top; skip = still2 && at === seen ? skip ^ 1 : 0; seen = at; if (skip) return;
 
     U.time.value = clock; U.intro.value = calm ? 2 : seg(now - loaded, 0, 2200) * 1.05;
     U.A.value.set(seg(q, .035, .165), seg(q, .3, .42), seg(q, .41, .52));
@@ -268,6 +270,7 @@
     // wall: 16:9 on wide screens, 9:16 on phones
     const ar = tall ? 9 / 16 : 16 / 9; let h = Math.min(fullH * vis * (tall ? .57 : .7), fullW * .8 / ar), y = fullH * (.5 - vis * (tall ? .39 : .44));
     const grow = ease(seg(q, .925, 1)); h *= 1 + grow * .13; y *= 1 - grow;
+    y += Math.max(0, -screenEl.getBoundingClientRect().top) / H * fullH;   // leaves together with its text when the section scrolls away
     U.grid.value.z = ar; U.grid.value.w = 1;
     const settle = 1 - ease(seg(q, .62, .78)); place(U.M2.value, 0, y, -10, settle * -.18, settle * .5 + cx * .08 * (1 - grow), 0, h);
 
@@ -278,7 +281,7 @@
 
     const want = q > .5 && inStory;
     if (sBox.top < innerHeight && video.preload === 'none') { video.preload = 'auto'; video.load(); }
-    if (want !== playing) { playing = want; want ? video.play().catch(() => { }) : video.pause(); }
+    if (want !== playing) { playing = want; want ? QUIET.play(video) : QUIET.stop(video); }
     if (!usesFilm && playing && video.readyState >= 3 && video.currentTime > .05) { usesFilm = true; U.film.value = film; }
     R.render(scene, cam);
     window.stageProgress && window.stageProgress(p, inStory);

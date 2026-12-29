@@ -11,3 +11,14 @@ window.BRAND = {
   const svg = (ink, red) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" aria-hidden="true"><path fill="${ink}" d="${mark}"/><path fill="${red}" d="${accent}"/></svg>`;
   document.querySelectorAll('[data-logo]').forEach(e => { e.innerHTML = svg('currentColor', 'var(--red)'); });
 }
+
+// Silent videos that play by themselves. iPhones only play a video that is part of the page, and may refuse the first
+// try (low power mode, a call, a slow connection), so every wanted video is tried again each second and on every tap.
+window.QUIET = (() => {
+  const want = new Set(), go = v => { if (v.paused && !v.controls) { v.muted = true; const p = v.play(); p && p.catch(() => { }); } }, all = () => { if (!document.hidden) want.forEach(go); };
+  setInterval(all, 1000); ['touchend', 'click', 'keydown'].forEach(n => addEventListener(n, all, { passive: true })); document.addEventListener('visibilitychange', all); addEventListener('pageshow', all);
+  return {
+    play(v) { want.add(v); go(v); }, stop(v) { want.delete(v); v.pause(); }, drop(v) { want.delete(v); },
+    make(src, host) { const v = document.createElement('video'); v.muted = v.defaultMuted = v.loop = v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; v.preload = 'none'; v.className = 'source'; v.src = src; host.append(v); return v; }
+  };
+})();
