@@ -67,7 +67,6 @@
     ['hos-yours', 'Built for us, now it’s yours', H],
     ['ad-face', 'Scared to be the face', F],
     ['ad-order', 'Order number 35,000', F],
-    ['hos-window', 'Your whole agency in one window', H],
     ['k2o-routine', 'Would you drink your skincare routine?', 'K2O', I],
     ['mf-takeout', '$4,000 a month on takeout', 'MegaFit Meals', I],
     ['db-season', '$4,000 a season on hunting land', D, I],
