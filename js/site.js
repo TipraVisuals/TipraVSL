@@ -16,10 +16,10 @@
   const parts = all('.screen>[data-from]').map(el => ({ el, a: +el.dataset.from, b: +el.dataset.to })), end = $('.end');
   const nav = $('#nav');
   const lines = all('.step [data-at]'); let P = 0, key = '';
-  const story = $('#story'), darks = all('.dark'), pick1 = $('.plans .pick');
+  const story = $('#story'), darks = all('.dark');
   const paintNav = () => {
     const y = 40, over = r => r.top <= y && r.bottom > y;
-    nav.classList.toggle('night', (over(story.getBoundingClientRect()) && P > .62) || darks.some(d => over(d.getBoundingClientRect())) || (innerWidth <= 860 && over(pick1.getBoundingClientRect())));
+    nav.classList.toggle('night', (over(story.getBoundingClientRect()) && P > .62) || darks.some(d => over(d.getBoundingClientRect())));
   };
   window.stageProgress = p => {
     P = p; const now = [...parts.map(x => p >= x.a && p < x.b), ...lines.map(l => p >= +l.dataset.at), p >= .785, p > .62].join(); if (now === key) return; key = now;
@@ -31,7 +31,17 @@
 
   // which section is on screen: marks the tab on phones
   const tabs = all('#nav nav a'), spots = tabs.map(t => $(t.hash));
-  const mark = () => { const y = innerHeight * .72; let at = -1; spots.forEach((s, i) => { if (s.getBoundingClientRect().top <= (i ? y : innerHeight * .45)) at = i; }); if ($('#contact').getBoundingClientRect().top <= y) at = -1; tabs.forEach((t, i) => i === at ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')); };
+  // The height is measured once per width, because Safari's address bar changes innerHeight in the middle of a scroll. A section
+  // that is already marked gets 28px of slack, so a finger resting on the border can't make the marker hop to and fro.
+  let was = -1, wide = 0, tallness = 0; const last = $('#contact'), bar = $('#nav nav');
+  const mark = () => {
+    if (innerWidth !== wide) { wide = innerWidth; tallness = innerHeight; }
+    const y = tallness * .72, top = (s, i) => s.getBoundingClientRect().top - (i <= was ? 28 : 0); let at = -1;
+    spots.forEach((s, i) => { if (top(s, i) <= (i ? y : tallness * .45)) at = i; }); if (last.getBoundingClientRect().top <= y) at = -1;
+    if (at === was) return;
+    if (at >= 0) { if (was < 0) { bar.classList.add('jump'); bar.style.setProperty('--at', at); bar.offsetWidth; bar.classList.remove('jump'); } bar.style.setProperty('--at', at); }
+    bar.classList.toggle('lit', at >= 0); was = at; tabs.forEach((t, i) => i === at ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current'));
+  };
   let due = 0; addEventListener('scroll', () => { due ||= requestAnimationFrame(() => { due = 0; mark(); }); }, { passive: true }); mark();
 
   // Followings, read from each client's own public page on 29 Dec 2026
@@ -215,8 +225,14 @@
   };
   all('.kit li,.how li').forEach(l => l.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true">${art[l.dataset.i]}</svg>`));
 
-  // On phones the logo and the call button step aside while you scroll down, so they never cover a heading, and return when you scroll up
-  { let last = scrollY; addEventListener('scroll', () => { const y = scrollY, d = y - last; if (Math.abs(d) < 8) return; nav.classList.toggle('away', d > 0 && y > 200); last = y; }, { passive: true }); nav.addEventListener('focusin', () => nav.classList.remove('away')); }
+  // On phones the bar closes into a small pill on the way down and opens again on the way up. It only follows a clear move of the
+  // finger, and the bounce at either end of the page doesn't count. The motion itself is in the css, transform and opacity only.
+  { let from = scrollY, dir = 0, prev = scrollY; const root = document.documentElement;
+    addEventListener('scroll', () => {
+      const y = Math.max(0, Math.min(scrollY, root.scrollHeight - innerHeight)), d = y - prev; prev = y; if (!d) return;
+      if (Math.sign(d) !== dir) { dir = Math.sign(d); from = y - d; }
+      if (y < 90) nav.classList.remove('small'); else if (y - from > 26) nav.classList.add('small'); else if (from - y > 44) nav.classList.remove('small');
+    }, { passive: true }); nav.addEventListener('focusin', e => e.target.matches(':focus-visible') && nav.classList.remove('small')); }
 
   // The calendar loads when somebody comes near it. If the page around the site blocks it, a button takes its place.
   {

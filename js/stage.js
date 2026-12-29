@@ -203,7 +203,7 @@
   const s = new THREE.Shape(); s.moveTo(-.13, .2); s.lineTo(.13, .2); s.lineTo(.13, .04); s.lineTo(0, -.12); s.lineTo(-.13, .04); const tip = new THREE.Mesh(new THREE.ShapeGeometry(s), red);
   head.add(line, tip); scene.add(head);
 
-  let skip = 0, seen = '', p = -1, end = 0, slow = 0, quality = 1, clock = 0, last = 0, playing = false, usesFilm = false;
+  let follow = null, skip = 0, seen = '', p = -1, end = 0, slow = 0, quality = 1, clock = 0, last = 0, playing = false, usesFilm = false;
   const screenEl = story.querySelector('.screen'); let vis = 1, W = 0, H = 0, fullW = 0, fullH = 0;
   const place = (m, x, y, z, rx, ry, rz, k) => m.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(k, k, k));
   const ratio = () => Math.min(devicePixelRatio || 1, W < 800 ? 1.6 : 1.75) * quality;
@@ -242,11 +242,13 @@
     speed += (clamp((t - p) * 5, -.55, most) - speed) * (1 - Math.exp(-dt * 6)); p = clamp(p + speed * dt);
     drift = p > .3 && p < .7 ? drift + dt * .5 : p < .05 ? 0 : drift;
     clock += dt * (calm ? 0 : 1) + Math.abs(p - before) * (p < .3 ? 90 : 0);
-    const eT = inStory ? 0 : seg(innerHeight - box.top, innerHeight * .04, innerHeight * .62); end += (eT - end) * (1 - Math.exp(-dt * 4)); if (inStory) end = 0;
+    const eT = inStory ? 0 : seg(H - box.top, H * .02, H * .46); end += (eT - end) * (1 - Math.exp(-dt * 5)); if (inStory) end = 0;
+    // the logo belongs to its section: it comes up together with the grey part and leaves with it, a breath behind the finger
+    const home = -box.top / H * fullH; follow = !inEnd ? null : follow === null || calm || Math.abs(home - follow) > fullH * .6 ? home : follow + (home - follow) * (1 - Math.exp(-dt * 16)); const rides = follow !== null && Math.abs(home - follow) > fullH * .0004;
     const q = inStory ? p : 0;
 
     // nothing on the move: every second frame is enough, which keeps phones cool and the scrolling smooth
-    const still2 = Math.abs(p - before) < 1e-5 && (inStory ? p > .7 : end > .995 || end < .001), at = sBox.top + '/' + box.top; skip = still2 && at === seen ? skip ^ 1 : 0; seen = at; if (skip) return;
+    const still2 = !rides && Math.abs(p - before) < 1e-5 && (inStory ? p > .7 : end > .995 || end < .001), at = sBox.top + '/' + box.top; skip = still2 && at === seen ? skip ^ 1 : 0; seen = at; if (skip) return;
 
     U.time.value = clock; U.intro.value = calm ? 2 : seg(now - loaded, 0, 2200) * 1.05;
     U.A.value.set(seg(q, .035, .165), seg(q, .3, .42), seg(q, .41, .52));
@@ -275,7 +277,7 @@
     const settle = 1 - ease(seg(q, .62, .78)); place(U.M2.value, 0, y, -10, settle * -.18, settle * .5 + cx * .08 * (1 - grow), 0, h);
 
     // the mark
-    const away = Math.max(0, -box.top) / H * fullH;   // it scrolls off with its section, before the calendar
+    const away = follow || 0;
     if (a < .9) place(U.M3.value, 0, fullH * .24 + away, -10, 0, 0, 0, Math.min(fullW * .36, fullH * .2));
     else place(U.M3.value, fullW * .24, fullH * .02 + away, -10, cy * .25, -.32 + cx * .5, 0, Math.min(fullW * .2, fullH * .36));
 
