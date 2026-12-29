@@ -13,7 +13,7 @@ video.source{position:fixed;left:0;top:0;width:4px;height:4px;opacity:.01;pointe
 #stage{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;opacity:0;transition:opacity .5s}#stage.on{opacity:1}
 main{position:relative}
 
-#nav{position:fixed;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:8px;padding:16px var(--g);pointer-events:none}#nav>*{pointer-events:auto}
+#nav .plate{display:none}#nav .bar{display:contents}#nav nav{order:1}#nav .btn{order:2}#nav{position:fixed;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:8px;padding:16px var(--g);pointer-events:none}#nav .brand,#nav nav,#nav .btn{pointer-events:auto}
 #nav .brand,#nav nav{background:#fff;border-radius:99px;padding-inline:18px;transition:color .35s,background .35s}#nav.night .brand,#nav.night nav{background:#242427;color:#fff}#nav.night .btn{background:#fff}
 .brand{display:flex;align-items:center;gap:11px;font-weight:600;letter-spacing:-.02em;text-decoration:none;margin-right:auto;min-height:44px}.brand i{display:block;width:30px}.brand svg{display:block;width:100%;max-height:32px}
 #nav nav{display:flex;gap:26px}#nav nav a{text-decoration:none;font-size:16px;font-weight:500;padding:10px 0}#nav nav a:hover{text-decoration:underline;text-underline-offset:5px}
@@ -116,12 +116,11 @@ footer{display:flex;align-items:center;justify-content:space-between;padding-blo
   .reel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--g)*-1);padding-inline:var(--g);scroll-padding-left:var(--g);scrollbar-width:none}.reel::-webkit-scrollbar{display:none}.reel figure{flex:0 0 min(66vw,300px);scroll-snap-align:start}.reel.more{display:grid;grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:min(42vw,220px);gap:24px 12px;margin-top:30px}.more figcaption{font-size:16px}.reel.more.few{grid-template-rows:auto;grid-auto-columns:min(66vw,300px)}.kinds{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--g)*-1);padding-inline:var(--g);margin-bottom:22px}.kinds::-webkit-scrollbar{display:none}.pair{grid-template-columns:minmax(0,1fr);gap:36px}.scenes{grid-template-columns:minmax(0,1fr);gap:14px}
   .say,.cam{grid-template-columns:minmax(0,1fr)}.say video{max-width:560px}.cam>div{order:0}.notes{grid-template-columns:minmax(0,1fr)}
   /* one slim bar, always there and always the same colour. No transform or filter on it: the tab bar inside is fixed to the screen */
-  #nav{inset:calc(10px + env(safe-area-inset-top)) 12px auto;max-width:400px;margin-inline:auto;padding:4px 4px 4px 16px;--d:calc(min(100vw - 24px,400px)/4 - 17px)}
-  /* the bar is two halves that slide over each other, so its round ends never stretch. Everything moves on one clock */
-  #nav::before,#nav::after{content:"";position:absolute;top:0;bottom:0;width:calc(50% + 8px);background:#242427}#nav::before{left:0;border-radius:99px 0 0 99px}#nav::after{right:0;border-radius:0 99px 99px 0}
-  #nav::before,#nav::after,#nav .brand,#nav .btn{z-index:0;will-change:transform;transition:transform .5s cubic-bezier(.32,.72,0,1)}#nav .brand,#nav .btn{z-index:1}
-  #nav .brand span{transition:opacity .28s .14s,transform .5s cubic-bezier(.32,.72,0,1);will-change:opacity,transform}
-  #nav.small::before,#nav.small .brand{transform:translateX(var(--d))}#nav.small::after,#nav.small .btn{transform:translateX(calc(var(--d)*-1))}#nav.small .brand span{opacity:0;transform:translateX(-10px);transition:opacity .16s,transform .5s cubic-bezier(.32,.72,0,1)}
+  #nav{inset:calc(10px + env(safe-area-inset-top)) 12px auto;max-width:400px;margin-inline:auto;padding:0;display:block;pointer-events:none}
+  /* js/site.js moves these with springs, so no css transition may touch them. Two round halves slide apart, the middle one fills the seam */
+  #nav .bar{display:flex;align-items:center;position:relative;height:52px;padding:0 6px 0 16px;will-change:transform}
+  #nav .plate{display:block;position:absolute;top:0;height:100%;background:#242427;border-radius:99px;will-change:transform}#nav .plate.m{border-radius:0}
+  #nav .brand,#nav .btn,#nav .brand span{transition:none;will-change:transform}#nav .brand,#nav .btn{z-index:1;pointer-events:auto}#nav nav{pointer-events:auto}#nav .btn span{display:block;transition:transform .1s ease-out}#nav .btn:active span{transform:scale(.97)}
   #nav .brand,#nav.night .brand{background:none;color:#fff;padding:0;min-height:40px;box-shadow:none;position:relative}#nav .brand i{width:27px}#nav .btn,#nav.night .btn{background:#fff;color:var(--ink);min-height:40px;padding:0 17px;box-shadow:none;position:relative}#nav .btn::after{content:"";position:absolute;inset:-4px 0}
   #nav nav,#nav.night nav{position:fixed;left:50%;translate:-50% 0;bottom:calc(12px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),400px);display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:5px;background:#242427;color:#fff}
   #nav nav a{display:grid;place-items:center;min-height:44px;padding:0;font-size:15px;position:relative;transition:color .3s}#nav nav a:hover{text-decoration:none}#nav nav a[aria-current]{color:var(--ink)}#nav nav{box-shadow:0 0 0 1px #ffffff29}
@@ -135,8 +134,8 @@ footer{display:flex;align-items:center;justify-content:space-between;padding-blo
   .step{top:84px}.end{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;height:29svh;padding-bottom:0}.tag{font-size:17px}
   .ask{max-width:none}#contact>.wrap:first-child{align-items:flex-end;padding-block:50svh 92px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.screen>*,.btn,#nav::before,#nav::after,#nav .brand,#nav .btn,#nav .brand span,#nav nav::before{transition:none!important}}
-@media(max-width:360px){#nav{padding-left:13px;--d:calc(min(100vw - 24px,400px)/4 - 23px)}#nav .brand{gap:8px;font-size:15px}#nav .btn{padding:0 13px;font-size:15px}.who .num b{font-size:28px}.note-v .who,.quotes .who{gap:10px}.quotes .who,.note-v .who{flex-wrap:wrap}.who .num{margin-left:0;text-align:left;width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.screen>*,.btn,#nav nav::before{transition:none!important}}
+@media(max-width:360px){#nav .bar{padding-left:13px}#nav .brand{gap:8px;font-size:15px}#nav .btn{padding:0 13px;font-size:15px}.who .num b{font-size:28px}.note-v .who,.quotes .who{gap:10px}.quotes .who,.note-v .who{flex-wrap:wrap}.who .num{margin-left:0;text-align:left;width:100%}}
 @media(max-height:480px){.step{top:66px;font-size:22px}}
 
 @media(max-width:389px){.kit li{font-size:14px;gap:7px}.kit svg{width:30px;height:30px;padding:6px}}
