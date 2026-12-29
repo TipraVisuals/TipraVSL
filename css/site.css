@@ -141,3 +141,4 @@ footer{display:flex;align-items:center;justify-content:space-between;padding-blo
 
 @media(max-width:389px){.kit li{font-size:14px;gap:7px}.kit svg{width:30px;height:30px;padding:6px}}
 @media(max-width:359px){.faces span{font-size:12.5px;letter-spacing:-.035em}.faces small{font-size:14px}.faces b{font-size:26px}.kit{gap:10px 4px}.kit li{gap:6px;font-size:12.5px;letter-spacing:-.02em}.kit svg{width:26px;height:26px;padding:5px;border-radius:7px}}
+.svc p,.head p,.how p{text-wrap:pretty}
