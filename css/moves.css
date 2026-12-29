@@ -1,0 +1,9 @@
+/* The small animations, see js/moves.js. The class "moves" is only there when the visitor allows motion. */
+.moves .btn{transition:transform .25s cubic-bezier(.2,.8,.2,1),background .35s,color .35s,scale .2s cubic-bezier(.22,1,.36,1)}.moves main .btn:active,.moves .rest:active,.moves .kinds button:active{scale:.97;transition-duration:.25s,.35s,.35s,.1s}
+.moves .rest,.moves .kinds button{transition:background .2s,color .2s,scale .2s cubic-bezier(.22,1,.36,1)}
+.moves .kinds{position:relative}.moves .kinds .pill{position:absolute;left:0;top:0;background:#fff;pointer-events:none;transition:clip-path .32s cubic-bezier(.32,.72,0,1)}.moves .kinds button{position:relative}.moves .kinds button[aria-pressed=true]{background:none;border-color:transparent}
+.moves .reel figure>div{transition:transform .28s cubic-bezier(.22,1,.36,1)}.moves .reel figure>div:has(button:active){transform:scale(.98);transition-duration:.1s}.moves .reel figure>div.loud{transform:scale(1.03);z-index:2}
+.moves .reel figure>div::after{content:"";position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .2s}.listening .reel figure>div:not(.loud)::after{opacity:.45}
+.reel .line{position:absolute;z-index:3;left:0;right:0;bottom:0;height:3px;background:var(--red);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
+.moves .peek img{transition:none}.moves .films{position:relative}.dot{position:absolute;top:0;width:3px;border-radius:3px;background:var(--red);transition:transform .24s cubic-bezier(.32,.72,0,1)}
+@media(max-width:860px){.dot{display:none}.moves .reel{padding-block:14px;margin-block:-14px}.moves .reel.more{margin-top:16px}.moves .reel[hidden]+.more{margin-top:-14px}}
