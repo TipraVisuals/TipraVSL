@@ -117,7 +117,7 @@ footer{display:flex;align-items:center;justify-content:space-between;padding-blo
   footer{padding-bottom:calc(88px + env(safe-area-inset-bottom))}.brand,.btn{white-space:nowrap}
   .films{grid-template-columns:1fr}.peek{display:none;position:relative;top:0}.peek.playing{display:block;margin-top:14px}#films a,#films a.on{grid-template-columns:112px 1fr;padding:14px 0;gap:0 16px}#films img{display:block;width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:7px;grid-row:1/3}#films b{align-self:end}#films small{grid-column:2}#films time{display:none}
   .plans,.how,.quotes li{grid-template-columns:minmax(0,1fr)}
-  .kit{padding:24px 12px 22px;gap:22px 8px;border-radius:20px}.kit li{gap:9px;font-size:15px}.kit svg{width:48px;height:48px;padding:11px;border-radius:13px;stroke-width:1.6}
+  .svc p{margin:12px 0 20px}.kit{background:none;border-radius:0;padding:0;gap:12px 6px;max-width:460px;grid-template-columns:repeat(3,auto);justify-content:space-between}.kit li{flex-direction:row;gap:9px;font-size:15px;text-align:left}.kit svg{flex:none;width:32px;height:32px;padding:7px;border-radius:9px;stroke-width:1.9}
   .svc,.svc.flip,.svc.short{grid-template-columns:minmax(0,1fr)}.svc.flip .pic{order:0}.compare{justify-self:center}
   .how{gap:0;border-left:3px solid var(--ink)}.how li{border:0;padding:0 0 34px 24px}.how li::before{left:-2px;top:3px;rotate:-90deg}
   .step{top:84px}.end{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;height:29svh;padding-bottom:0}.tag{font-size:17px}
@@ -127,4 +127,5 @@ footer{display:flex;align-items:center;justify-content:space-between;padding-blo
 @media(max-width:360px){#nav .brand{gap:8px;padding-inline:12px;font-size:15px}#nav .btn{padding:0 14px;font-size:15px}.who .num b{font-size:28px}.note-v .who,.quotes .who{gap:10px}.quotes .who,.note-v .who{flex-wrap:wrap}.who .num{margin-left:0;text-align:left;width:100%}}
 @media(max-height:480px){.step{top:66px;font-size:22px}}
 
-@media(max-width:359px){.faces span{font-size:12.5px;letter-spacing:-.035em}.faces small{font-size:14px}.faces b{font-size:26px}.kit{padding-inline:6px;gap:20px 2px}.kit li{font-size:14px}}
+@media(max-width:389px){.kit li{font-size:14px;gap:7px}.kit svg{width:30px;height:30px;padding:6px}}
+@media(max-width:359px){.faces span{font-size:12.5px;letter-spacing:-.035em}.faces small{font-size:14px}.faces b{font-size:26px}.kit{gap:10px 4px}.kit li{gap:6px;font-size:12.5px;letter-spacing:-.02em}.kit svg{width:26px;height:26px;padding:5px;border-radius:7px}}
