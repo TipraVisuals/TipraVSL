@@ -16,10 +16,10 @@
   const parts = all('.screen>[data-from]').map(el => ({ el, a: +el.dataset.from, b: +el.dataset.to })), end = $('.end');
   const nav = $('#nav');
   const lines = all('.step [data-at]'); let P = 0, key = '';
-  const story = $('#story'), darks = all('.dark');
+  const story = $('#story'), darks = all('.dark'), pick1 = $('.plans .pick');
   const paintNav = () => {
     const y = 40, over = r => r.top <= y && r.bottom > y;
-    nav.classList.toggle('night', (over(story.getBoundingClientRect()) && P > .62) || darks.some(d => over(d.getBoundingClientRect())));
+    nav.classList.toggle('night', (over(story.getBoundingClientRect()) && P > .62) || darks.some(d => over(d.getBoundingClientRect())) || (innerWidth <= 860 && over(pick1.getBoundingClientRect())));
   };
   window.stageProgress = p => {
     P = p; const now = [...parts.map(x => p >= x.a && p < x.b), ...lines.map(l => p >= +l.dataset.at), p >= .785, p > .62].join(); if (now === key) return; key = now;
@@ -197,6 +197,9 @@
 
   // Icons in the service lists. The part marked r is red.
   const art = {
+    call: '<rect x="3.500" y="5" width="17" height="15.500" rx="3.500"/><path d="M3.500 10h17M8 2.800v4M16 2.800v4"/><path class="r" d="M9 15l2.200 2.200 4-4.200"/>',
+    send: '<path d="M3.500 15v2.500a3 3 0 003 3h11a3 3 0 003-3V15"/><path class="r" d="M12 15.500v-12M7.500 7.800L12 3.300l4.500 4.500"/>',
+    post: '<rect x="3" y="5" width="18" height="14" rx="4"/><path class="r f" d="M10.300 9.200l4.700 2.800-4.700 2.800z"/>',
     story: '<path d="M4 17.500C5.500 5 18.500 5 20 17.500"/><circle class="b" cx="4" cy="17.500" r="2.200"/><circle class="b" cx="20" cy="17.500" r="2.200"/><circle class="r b" cx="12" cy="8.100" r="2.600"/>',
     cuts: '<circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><path d="M8.3 15.6 20 6"/><path class="r" d="M8.3 8.4 20 18"/>',
     motion: '<path d="M10.5 5c.8 4.6 2.9 6.7 7.5 7.5-4.6.8-6.7 2.9-7.5 7.5-.8-4.600-2.900-6.700-7.500-7.500 4.600-.800 6.700-2.900 7.500-7.500Z"/><path class="r" d="M19 3v5M16.500 5.500h5"/>',
@@ -210,7 +213,7 @@
     cta: '<path d="M9 9l11.500 4.300-5 2-2 5Z"/><path class="r" d="M8.500 2.800v2.700M2.800 8.500h2.700M4.500 4.500l1.900 1.900M12.500 4.500l-1.900 1.900"/>',
     phone: '<rect x="6.500" y="2.500" width="11" height="19" rx="2.800"/><path class="r" d="M12 7v10M9.900 9 12 6.900 14.100 9M9.900 15l2.100 2.100 2.100-2.100"/>'
   };
-  all('.kit li').forEach(l => l.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true">${art[l.dataset.i]}</svg>`));
+  all('.kit li,.how li').forEach(l => l.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true">${art[l.dataset.i]}</svg>`));
 
   // On phones the logo and the call button step aside while you scroll down, so they never cover a heading, and return when you scroll up
   { let last = scrollY; addEventListener('scroll', () => { const y = scrollY, d = y - last; if (Math.abs(d) < 8) return; nav.classList.toggle('away', d > 0 && y > 200); last = y; }, { passive: true }); nav.addEventListener('focusin', () => nav.classList.remove('away')); }

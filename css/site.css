@@ -21,6 +21,8 @@ main{position:relative}
 .btn:hover{transform:scale(1.03)}.btn:active{transform:scale(.97)}
 .btn.ghost{background:var(--white);color:var(--ink)}
 #nav .btn{min-height:44px;padding:0 19px;font-size:16px}#nav.night .btn{background:#fff;color:var(--ink)}
+/* a thin ring keeps the pills apart from any card or button that passes behind them */
+#nav .brand{box-shadow:0 0 0 1px #0b0b0c1f}#nav .btn{box-shadow:0 0 0 1.5px #ffffffd9}#nav.night .brand{box-shadow:0 0 0 1px #ffffff40}#nav.night .btn{box-shadow:0 0 0 1px #0b0b0c1f}
 
 #open{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;pointer-events:none}#story{height:210vh;pointer-events:none}
 .screen{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
@@ -97,7 +99,8 @@ blockquote{margin:0;font-weight:600;letter-spacing:-.04em;line-height:1.04;text-
 .big{font-size:clamp(30px,3.7vw,58px);font-weight:600;letter-spacing:-.04em;line-height:1.04;margin:clamp(40px,6vw,96px) 0 28px}
 .plans ul{margin-bottom:34px}.plans li{padding:11px 0;border-top:1px solid #c9c9c7}.pick li{border-color:#3a3a3e}.plans .btn{margin-top:auto;align-self:start}.pick .btn{background:#fff;color:var(--ink)}
 .note{margin-top:22px;text-wrap:balance;color:var(--soft);max-width:44em}
-.how{display:grid;grid-template-columns:repeat(3,1fr);margin-top:clamp(64px,8vw,120px);position:relative}.how li{padding:34px 30px 0 0;border-top:3px solid var(--ink);position:relative}.how li::before{content:"";position:absolute;left:0;top:-3px;width:20px;height:24px;background:var(--red);clip-path:polygon(0 0,100% 0,100% 58%,50% 100%,0 58%)}
+.how{display:grid;grid-template-columns:repeat(3,1fr);margin-top:clamp(64px,7vw,104px)}.how li{position:relative;padding-right:36px}.how li:not(:last-child)::before{content:"";position:absolute;left:68px;right:12px;top:28px;height:1px;background:var(--line)}
+.how svg{display:block;width:56px;height:56px;padding:14px;border-radius:16px;background:var(--ink);fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:22px}.how .r{stroke:var(--red)}.how .f{fill:var(--red)}.how h3{font-size:clamp(22px,2vw,30px)}
 .how p{margin-top:8px;max-width:22em}
 
 #contact{position:relative}
@@ -119,7 +122,7 @@ footer{display:flex;align-items:center;justify-content:space-between;padding-blo
   .plans,.how,.quotes li{grid-template-columns:minmax(0,1fr)}
   .svc p{margin:12px 0 20px}.kit{background:none;border-radius:0;padding:0;gap:12px 6px;max-width:460px;grid-template-columns:repeat(3,auto);justify-content:space-between}.kit li{flex-direction:row;gap:9px;font-size:15px;text-align:left}.kit svg{flex:none;width:32px;height:32px;padding:7px;border-radius:9px;stroke-width:1.9}
   .svc,.svc.flip,.svc.short{grid-template-columns:minmax(0,1fr)}.svc.flip .pic{order:0}.compare{justify-self:center}
-  .how{gap:0;border-left:3px solid var(--ink)}.how li{border:0;padding:0 0 34px 24px}.how li::before{left:-2px;top:3px;rotate:-90deg}
+  .how{gap:26px;margin-top:44px}.how li{padding:0 0 0 58px}.how li:not(:last-child)::before{left:21px;right:auto;top:50px;bottom:-20px;width:1px;height:auto}.how svg{position:absolute;left:0;top:0;width:42px;height:42px;padding:10px;border-radius:12px;stroke-width:1.8;margin:0}.how h3{font-size:21px;line-height:1.25}.how p{margin-top:3px;font-size:16px;line-height:1.45;color:var(--soft);max-width:30em;text-wrap:pretty}
   .step{top:84px}.end{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;height:29svh;padding-bottom:0}.tag{font-size:17px}
   .ask{max-width:none}#contact>.wrap:first-child{align-items:flex-end;padding-block:50svh 92px}
 }
