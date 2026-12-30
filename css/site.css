@@ -256,3 +256,5 @@ html:has(.works){background:var(--ink)}.works{background:var(--ink);min-height:1
 .faces li:nth-child(2){--k:1.14;--x:-3px;--y:6px;left:calc(100% - var(--v) - 40px);right:auto;top:57%;animation-duration:12s;animation-delay:-2s}
 .faces li:nth-child(6){--k:.98;--x:-5px;--y:4px;left:auto;right:calc((var(--v) - 183px)*.3);top:71%;animation-duration:10s;animation-delay:-8s}}
 @media(min-width:1020px) and (max-width:1200px){.faces li:nth-child(1){--k:1.06;right:min(100% - var(--v) + 14px,100% - 198px)}.faces li:nth-child(4){top:33%}.faces li:nth-child(2){--k:1.06}}
+/* phones: one small line under the faces */
+.seen{display:none}@media(max-width:860px){.seen{display:block;margin-top:-12px;text-align:center;font-size:15px;line-height:1.3;color:var(--soft)}.seen b{font-weight:600;color:var(--ink)}}

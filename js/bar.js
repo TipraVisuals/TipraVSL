@@ -7,12 +7,13 @@
   {
     const root = document.documentElement, bar = $('#nav .bar'), left = $('#nav .plate.a'), right = $('#nav .plate.b'), mid = $('#nav .plate.m'), logo = $('#nav .brand'), word = $('#nav nav'), mark = $('#nav .brand i'), button = $('#nav .btn');
     const phone = matchMedia('(max-width:860px)'), still = matchMedia('(prefers-reduced-motion:reduce)'), P = { x: 0, v: 0 }, C = { x: 0, v: 0 };
-    let q = 0, dir = 1, rev = 0, raf = 0, last = 0, idle = 0, shift = 0, wide = 0;
+    let q = 0, dir = 1, rev = 0, raf = 0, last = 0, idle = 0, shift = 0, wide = 0, seam = 0;
     const sat = t => Math.min(1, Math.max(0, t));
     const step = (s, to, response, dt) => { const w = 2 * Math.PI / response, d = s.x - to, k = s.v + w * d, e = Math.exp(-w * dt); s.x = to + (d + k * dt) * e; s.v = (s.v - w * k * dt) * e; };
     const render = (p, c) => {
       const f = sat(c / .45);
       left.style.transform = `translate3d(${-shift * (1 - p)}px,0,0)`; right.style.transform = `translate3d(${shift * (1 - p)}px,0,0)`;
+      mid.style.transform = `translate3d(0,0,0) scaleX(${1 + seam * (1 - p)})`;   // always reaches from one round end to the other
       bar.style.transform = `scale(${1 - p / 13})`; logo.style.transform = `translate3d(${shift * c}px,0,0)`; button.style.transform = `translate3d(${-shift * sat((c - .08) / .92)}px,0,0)`;
       word.style.opacity = 1 - f; word.style.transform = `scale(${1 - .06 * f})`; word.style.visibility = f > .98 ? 'hidden' : ''; word.style.pointerEvents = f > .4 ? 'none' : '';
     };
@@ -28,8 +29,8 @@
     // measured once per width and when the font is in, never while it moves
     const measure = () => {
       if (!phone.matches) { cancelAnimationFrame(raf); raf = q = P.x = P.v = C.x = C.v = 0; [bar, left, right, mid, logo, word, button].forEach(m => m.removeAttribute('style')); return; }
-      const w = bar.offsetWidth, h = bar.offsetHeight, css = getComputedStyle(bar), closed = Math.max(w * .5 + h * .25, parseFloat(css.paddingLeft) + mark.offsetWidth + 14 + button.offsetWidth + parseFloat(css.paddingRight));
-      shift = (w - closed) / 2; left.style.width = right.style.width = closed + 'px'; mid.style.width = closed - h + 'px'; left.style.left = right.style.left = shift + 'px'; mid.style.left = shift + h / 2 + 'px'; render(Math.min(P.x, C.x), C.x);
+      const w = bar.offsetWidth, h = bar.offsetHeight, css = getComputedStyle(bar), edge = parseFloat(css.paddingLeft), closed = edge + mark.offsetWidth + edge + button.offsetWidth + parseFloat(css.paddingRight);   // closed: the same room left and right of the logo
+      shift = (w - closed) / 2; seam = 2 * shift / (closed - h); left.style.width = right.style.width = closed + 'px'; mid.style.width = closed - h + 'px'; left.style.left = right.style.left = shift + 'px'; mid.style.left = shift + h / 2 + 'px'; render(Math.min(P.x, C.x), C.x);
     };
     measure(); wide = innerWidth; document.fonts?.ready.then(measure); addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; measure(); } });
     let floor = root.scrollHeight; new ResizeObserver(() => { floor = root.scrollHeight; }).observe(document.body);   // measured when it changes, not on every scroll
