@@ -78,15 +78,16 @@
   // The homepage row: one long video, then three shorts. To swap a short: take another name from the list in js/ads.js. All the work is on work.html.
   const PICKS = ['ad-1000', 'sf-teen', 'sf-price'];
   ADS.fill($('#reel'), PICKS.map(n => ADS.ads.find(a => a[0] === n)));
-  $('#reel').insertAdjacentHTML('afterbegin', `<figure class="long">${$('.svc .tube').outerHTML}<figcaption>Buying a business with $0 down<small>Ben Kelly, YouTube</small></figcaption></figure>`);
+  $('#reel').insertAdjacentHTML('afterbegin', `<figure class="long"><a class="tube" data-yt="TxRftl749TI" data-clip="ben2-clip" href="https://www.youtube.com/watch?v=TxRftl749TI" target="_blank" rel="noopener" aria-label="Play Ben Kelly’s video, Running a business in five hours a week"><img src="img/ben2-clip.webp" alt="" loading="lazy"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg></a><figcaption>Running a business in five hours a week<small>Ben Kelly, YouTube</small></figcaption></figure>`);
 
+  // clips for the .tube cards (make-live.py only ships files named somewhere in the code): ben-clip ben-clip-s ben2-clip ben2-clip-s
   const tubes = all('.tube'), untube = () => tubes.forEach(t => t.querySelector('iframe')?.remove());
   const inside = !/claudeusercontent\.com$/.test(location.hostname);   // the claude.ai preview blocks YouTube players, there a click opens YouTube
   tubes.forEach(tube => {
-  tube.onclick = e => { if (!inside || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); untube(); all('audio,video.own').forEach(o => o.pause()); const f = document.createElement('iframe'); f.title = 'Buying a business with $0 down'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.src = `https://www.youtube-nocookie.com/embed/${tube.dataset.yt}?autoplay=1&rel=0&playsinline=1`; tube.append(f); };
+  tube.onclick = e => { if (!inside || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); untube(); all('audio,video.own').forEach(o => o.pause()); const f = document.createElement('iframe'); f.title = tube.getAttribute('aria-label'); f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.src = `https://www.youtube-nocookie.com/embed/${tube.dataset.yt}?autoplay=1&rel=0&playsinline=1`; tube.append(f); };
   // Ben's video plays by itself like the clips below it: its first 25 seconds, silent. A tap plays the full video from YouTube with sound.
   if (!calm) {
-    const clip = QUIET.make(light.matches ? 'media/ben-clip-s.mp4' : 'media/ben-clip.mp4', tube); clip.onplaying = () => tube.classList.add('runs'); tube.prepend(clip);
+    const clip = QUIET.make(`media/${tube.dataset.clip || 'ben-clip'}${light.matches ? '-s' : ''}.mp4`, tube); clip.onplaying = () => tube.classList.add('runs'); tube.prepend(clip);
     new IntersectionObserver(([e]) => { if (e.isIntersecting && !tube.querySelector('iframe')) QUIET.play(clip); else QUIET.stop(clip); }, light.matches ? { rootMargin: '600px 0px' } : { threshold: .2 }).observe(tube);   // iPhones load nothing before play, so phones start it one screen early
     new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { clip.preload = 'auto'; clip.load(); o.disconnect(); } }), { rootMargin: light.matches ? '2600px 0px' : '700px 0px' }).observe(tube);
     tube.addEventListener('click', () => { if (inside) QUIET.stop(clip); });
