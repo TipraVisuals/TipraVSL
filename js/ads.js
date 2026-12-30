@@ -41,16 +41,16 @@ window.ADS = (() => {
     ['hm-believe', 'Nobody believes your UGC anymore', M],
     ['db-amateur', 'Operator vs. amateur', D]
   ];
-  const card = ([f, t, k]) => `<figure><div><video data-loop="media/${f}-loop.mp4" muted loop playsinline preload="none" poster="img/${f}.webp" data-full="media/${f}.mp4?v=14" aria-label="${t}"></video><button class="hear" aria-label="Play ${t} with sound"></button></div><figcaption>${t}<small>${k}</small></figcaption></figure>`;
+  const card = ([f, t, k]) => `<figure><div><img src="img/${f}.webp" alt=""><video data-loop="media/${f}-loop.mp4" muted loop playsinline preload="none" data-still="img/${f}.webp" data-full="media/${f}.mp4?v=14" aria-label="${t}"></video><button class="hear" aria-label="Play ${t} with sound"></button></div><figcaption>${t}<small>${k}</small></figcaption></figure>`;
   // A clip gets its file when it comes near the screen and gives it back when it is far away, so a phone never holds more than a few.
   const see = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting && !calm) QUIET.play(v); else QUIET.stop(v); }), { threshold: .55 });
-  const near = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting: on }) => { if (on && !v.src) { v.src = v.dataset.loop; see.unobserve(v); see.observe(v); } else if (!on && v.src) { QUIET.stop(v); v.removeAttribute('src'); v.load(); } }), { rootMargin: '900px 200px' });
+  const near = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting: on }) => { if (on && !v.src) { v.src = v.dataset.loop; see.unobserve(v); see.observe(v); } else if (!on && v.src) { QUIET.stop(v); v.removeAttribute('src'); v.load(); } }), { rootMargin: innerWidth < 861 ? '420px 200px' : '900px 200px' });
   // Three shorts side by side are too small for the player on a phone, so a tap opens the ad large, over the page. The X, Escape or a tap beside it closes it.
   const large = (v, from) => {
     const d = document.createElement('dialog'), box = document.createElement('div'), big = document.createElement('video'), x = document.createElement('button');
     d.className = 'large'; d.setAttribute('aria-label', v.getAttribute('aria-label')); x.className = 'shut'; x.setAttribute('aria-label', 'Close video');
     x.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>';
-    big.playsInline = true; big.poster = v.poster; big.src = v.dataset.full; big.setAttribute('aria-label', v.getAttribute('aria-label'));
+    big.playsInline = true; big.poster = v.dataset.still; big.src = v.dataset.full; big.setAttribute('aria-label', v.getAttribute('aria-label'));
     box.append(big); d.append(box, x); document.body.append(d); document.querySelectorAll('audio,video.own').forEach(o => o.pause());
     x.onclick = () => d.close(); d.onclick = e => { if (e.target === d) d.close(); };
     d.onclose = () => { big.pause(); big.removeAttribute('src'); big.load(); d.remove(); from.focus({ preventScroll: true }); };
@@ -58,7 +58,7 @@ window.ADS = (() => {
   };
   const fill = (box, list) => {
     box.innerHTML = list.map(card).join('');
-    box.querySelectorAll('video').forEach(v => { v.muted = true; near.observe(v); see.observe(v); });
+    box.querySelectorAll('video').forEach(v => { v.muted = true; QUIET.frame(v, () => v.classList.add('up'), () => v.classList.remove('up')); near.observe(v); see.observe(v); });
     // a tap starts the ad again from the top, with sound and the player
     box.querySelectorAll('.hear').forEach(b => { b.onclick = () => { const v = b.previousElementSibling; if (b.offsetWidth < 150) return large(v, b); see.unobserve(v); near.unobserve(v); QUIET.drop(v); v.loop = v.muted = false; v.src = v.dataset.full; const ui = PLAYER(v, v.parentNode); v.play().catch(() => { }); ui.play.focus({ preventScroll: true }); b.remove(); }; });
   };

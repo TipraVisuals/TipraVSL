@@ -87,7 +87,7 @@
   tube.onclick = e => { if (!inside || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); untube(); all('audio,video.own').forEach(o => o.pause()); const f = document.createElement('iframe'); f.title = tube.getAttribute('aria-label'); f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.src = `https://www.youtube-nocookie.com/embed/${tube.dataset.yt}?autoplay=1&rel=0&playsinline=1`; tube.append(f); };
   // Ben's video plays by itself like the clips below it: its first 25 seconds, silent. A tap plays the full video from YouTube with sound.
   if (!calm) {
-    const clip = QUIET.make(`media/${tube.dataset.clip || 'ben-clip'}${light.matches ? '-s' : ''}.mp4`, tube); clip.onplaying = () => tube.classList.add('runs'); tube.prepend(clip);
+    const clip = QUIET.make(`media/${tube.dataset.clip || 'ben-clip'}${light.matches ? '-s' : ''}.mp4`, tube); QUIET.frame(clip, () => tube.classList.add('runs'), () => tube.classList.remove('runs')); tube.prepend(clip);
     new IntersectionObserver(([e]) => { if (e.isIntersecting && !tube.querySelector('iframe')) QUIET.play(clip); else QUIET.stop(clip); }, light.matches ? { rootMargin: '600px 0px' } : { threshold: .2 }).observe(tube);   // iPhones load nothing before play, so phones start it one screen early
     new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { clip.preload = 'auto'; clip.load(); o.disconnect(); } }), { rootMargin: light.matches ? '2600px 0px' : '700px 0px' }).observe(tube);
     tube.addEventListener('click', () => { if (inside) QUIET.stop(clip); });

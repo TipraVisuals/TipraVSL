@@ -26,8 +26,15 @@ window.QUIET = (() => {
     else fetch(src + (src.includes('?') ? '&' : '?') + 'file').then(r => r.ok ? r.blob() : Promise.reject()).then(b => { v.src = URL.createObjectURL(b); if (want.has(v)) go(v); }).catch(() => { });
   };
   setInterval(() => { all(); if (!document.hidden) want.forEach(care); }, 1000); ['touchend', 'click', 'keydown'].forEach(n => addEventListener(n, all, { passive: true })); document.addEventListener('visibilitychange', all); addEventListener('pageshow', all);
+  // Safari drops the poster before the first frame is there, which shows as a dark flash. So the still picture is a real picture under
+  // (or over) the video, and `on` is told only once a frame is really on screen. `off` runs whenever the video loses its file.
+  const frame = (v, on, off) => {
+    let up = false; const show = () => { if (!up && v.readyState > 1) { up = true; on(); } };
+    const ask = () => { if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(show); };
+    v.addEventListener('emptied', () => { up = false; off(); ask(); }); v.addEventListener('timeupdate', () => { if (v.currentTime > .12) show(); }); ask();
+  };
   return {
-    play(v) { want.add(v); go(v); }, stop(v) { want.delete(v); v.pause(); }, drop(v) { want.delete(v); },
+    frame, play(v) { want.add(v); go(v); }, stop(v) { want.delete(v); v.pause(); }, drop(v) { want.delete(v); },
     make(src, host) { const v = document.createElement('video'); v.muted = v.defaultMuted = v.loop = v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; v.preload = 'none'; v.className = 'source'; v.src = src; v.addEventListener('progress', () => { v.dry = 0; }); host.append(v); return v; }
   };
 })();
