@@ -206,25 +206,30 @@
     new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) { if (calm) { v.preload = 'auto'; v.load(); } else QUIET.play(v); loop(); } else QUIET.stop(v); }).observe(box);
   });
 
-  // Icons. In the service lists they are solid: w is white, d and l are red, n is a white line, k is cut out in the tile colour. In the three steps r is red.
+  // Icons for the three steps, the part marked r is red.
   const art = {
     call: '<rect x="3.500" y="5" width="17" height="15.500" rx="3.500"/><path d="M3.500 10h17M8 2.800v4M16 2.800v4"/><path class="r" d="M9 15l2.200 2.200 4-4.200"/>',
     send: '<path d="M3.500 15v2.500a3 3 0 003 3h11a3 3 0 003-3V15"/><path class="r" d="M12 15.500v-12M7.500 7.800L12 3.300l4.500 4.500"/>',
-    post: '<rect x="3" y="5" width="18" height="14" rx="4"/><path class="r f" d="M10.300 9.200l4.700 2.800-4.700 2.800z"/>',
-    story: '<rect class="w" x="2.500" y="4" width="11" height="16" rx="2.600"/><rect class="d" x="15.500" y="4" width="6" height="7" rx="2"/><rect class="w" x="15.500" y="13" width="6" height="7" rx="2"/>',
-    cuts: '<path class="w" d="M4.600 6.500h6.700L8.100 17.500H4.600A2.100 2.100 0 0 1 2.500 15.400V8.600A2.100 2.100 0 0 1 4.600 6.500Z"/><path class="w" d="M19.400 17.500h-6.700L15.900 6.500h3.500A2.100 2.100 0 0 1 21.500 8.600v6.800A2.100 2.100 0 0 1 19.400 17.500Z"/><path class="l" d="M14.700 3 9.300 21"/>',
-    motion: '<rect class="w" x="3" y="13" width="4.800" height="8" rx="1.500"/><rect class="w" x="9.600" y="8.500" width="4.800" height="12.500" rx="1.500"/><rect class="d" x="16.200" y="3" width="4.800" height="18" rx="1.500"/>',
-    cc: '<path class="w" fill-rule="evenodd" d="M5.500 4h13A3.500 3.500 0 0 1 22 7.500v9a3.500 3.500 0 0 1-3.500 3.500h-13A3.500 3.500 0 0 1 2 16.500v-9A3.500 3.500 0 0 1 5.500 4ZM6.500 8.200a1.200 1.200 0 0 0 0 2.400h11a1.200 1.200 0 0 0 0-2.400Z"/><rect class="d" x="5.300" y="13" width="7.800" height="3.400" rx="1.700"/><rect class="k" x="14.700" y="13.500" width="4" height="2.400" rx="1.200"/>',
-    colour: '<circle class="w" cx="8.800" cy="12" r="6.800"/><circle class="d" cx="15.200" cy="12" r="6.800"/><path class="k" d="M12 6A6.800 6.800 0 0 1 12 18A6.800 6.800 0 0 1 12 6Z"/>',
-    sound: '<rect class="w" x="2" y="9.500" width="2.800" height="5" rx="1.400"/><rect class="w" x="6.300" y="6.500" width="2.800" height="11" rx="1.400"/><rect class="d" x="10.600" y="3" width="2.800" height="18" rx="1.400"/><rect class="w" x="14.900" y="7.500" width="2.800" height="9" rx="1.400"/><rect class="w" x="19.200" y="10" width="2.800" height="4" rx="1.400"/>',
-    hook: '<path class="w" d="M3.500 8.500h5.200v4.200a3.300 3.300 0 0 0 6.600 0V8.500h5.200v4.200a8.500 8.500 0 0 1-17 0Z"/><path class="d" d="M5 3h2.200a1.500 1.500 0 0 1 1.500 1.500v2.700H3.500V4.500A1.500 1.500 0 0 1 5 3ZM16.800 3H19a1.500 1.500 0 0 1 1.500 1.500v2.700h-5.200V4.500A1.500 1.500 0 0 1 16.800 3Z"/>',
-    offer: '<path class="w" d="M4.800 2.800h6.400a2.600 2.600 0 0 1 1.840.760l7.400 7.400a2.600 2.600 0 0 1 0 3.680l-5.800 5.800a2.600 2.600 0 0 1-3.680 0l-7.400-7.400A2.600 2.600 0 0 1 2.800 11.200V4.800a2 2 0 0 1 2-2Z"/><circle class="d" cx="7.900" cy="7.900" r="2.100"/>',
-    broll: '<rect class="w" x="1.800" y="5.500" width="14" height="13" rx="3.200"/><path class="w" d="M17.300 10.700 20.700 8.300a.95.95 0 0 1 1.500.780v5.840a.95.95 0 0 1-1.500.780l-3.400-2.400Z"/><circle class="d" cx="6.400" cy="9.900" r="1.900"/>',
-    music: '<path class="w" d="M8 5.700a1.700 1.700 0 0 1 1.350-1.660l9-1.900A1.700 1.700 0 0 1 20.400 3.800V16.500h-2.600V8.300L10.600 9.800V18.500H8Z"/><ellipse class="w" cx="6.900" cy="18.400" rx="3.700" ry="3.200"/><ellipse class="d" cx="16.700" cy="16.400" rx="3.700" ry="3.200"/>',
-    cta: '<path class="w" d="M9.300 8.100 20.900 12.300a.95.95 0 0 1-.040 1.800l-4.560 1.500a.95.95 0 0 0-.600.600l-1.500 4.560a.95.95 0 0 1-1.800.040L8.100 9.300A.95.95 0 0 1 9.300 8.100Z"/><path class="l" d="M9.200 2.400v2.300M2.400 9.200h2.300M4.300 4.300l1.700 1.700"/>',
-    phone: '<path class="n" d="M3.200 8V6A2.800 2.800 0 0 1 6 3.200h2M16 3.200h2A2.800 2.800 0 0 1 20.800 6v2M20.800 16v2a2.800 2.800 0 0 1-2.800 2.800h-2M8 20.800H6A2.800 2.800 0 0 1 3.200 18v-2"/><circle class="d" cx="12" cy="9.700" r="2.700"/><path class="d" d="M6.900 17.400a5.100 4 0 0 1 10.200 0Z"/>'
+    post: '<rect x="3" y="5" width="18" height="14" rx="4"/><path class="r f" d="M10.300 9.200l4.700 2.800-4.700 2.800z"/>'
   };
-  all('.kit li,.how li').forEach(l => l.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true">${art[l.dataset.i]}</svg>`));
+  all('.how li').forEach(l => l.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true">${art[l.dataset.i]}</svg>`));
+
+  // The services lists look like the edit itself: every task is a track. t is a real frame from that video, b a plain clip, c a caption,
+  // g a graphic, h the grade, w the sound. Each clip is [from, to, kind] in percent.
+  {
+    const run = (n, kind, from = 0, to = 100, seed = 7) => { let r = seed; const w = Array.from({ length: n }, () => .5 + (r = r * 16807 % 2147483647) / 2147483647), all = w.reduce((a, b) => a + b, 0); let x = from; return w.map(v => [x, x += v / all * (to - from), kind]); };
+    const lanes = {
+      story: [[0, 16, 'b'], [16, 47, 'b2'], [47, 78, 'b'], [78, 100, 'b2']], cuts: run(8, 't', 0, 100, 21), motion: [[13, 31, 'g'], [44, 72, 'g'], [84, 96, 'g']], cc: run(15, 'c', 0, 100, 5),
+      colour: [[0, 100, 'h']], sound: [[0, 100, 'w']], hook: [[0, 17, 'g']], offer: [[52, 83, 'b2']], broll: [[18, 33, 't'], [36, 50, 't'], [58, 70, 't'], [73, 82, 't']],
+      music: [[0, 100, 'w']], cta: [[84, 100, 'g']], phone: run(5, 'b', 0, 100, 11)
+    };
+    const wave = (() => { let r = 99, d = ''; for (let i = 0; i < 90; i++) { r = r * 16807 % 2147483647; const h = 2 + (r / 2147483647) * 9 * (.35 + .65 * Math.abs(Math.sin(i / 7) * Math.cos(i / 19))); d += `M${i * 3 + 1.5} ${12 - h}v${2 * h}`; } return `<svg viewBox="0 0 270 24" preserveAspectRatio="none"><path d="${d}"/></svg>`; })();
+    all('.kit').forEach((kit, k) => {
+      kit.style.setProperty('--strip', `url("${new URL(['img/strip-yt.webp', 'img/strip-vsl.webp', 'img/strip-ad.webp'][k], document.baseURI)}")`); let f = 0;
+      kit.querySelectorAll('li').forEach(li => li.insertAdjacentHTML('beforeend', `<span class="lane" aria-hidden="true">${lanes[li.dataset.i].map(([a, b, t]) => `<i class="${t}" style="left:${a.toFixed(2)}%;width:${(b - a).toFixed(2)}%${t === 't' ? `;--f:${f++ % 8}` : ''}">${t === 'w' ? wave : ''}</i>`).join('')}</span>`));
+      kit.insertAdjacentHTML('beforeend', '<li class="now" aria-hidden="true"><i></i></li>');
+    });
+  }
 
   // On phones the bar gathers into a small pill on the way down and relaxes open on the way up. The scroll moves a target q (0 open,
   // 1 closed) and two springs without bounce chase it: P is the bar, C is what sits on it. Closing, the content leads; opening, the
