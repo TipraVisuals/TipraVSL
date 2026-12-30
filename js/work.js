@@ -7,20 +7,21 @@
   const turn = id => {
     if (!parts.some(p => p.dataset.cat === id)) id = parts[0].dataset.cat;
     parts.forEach(p => { if (p.dataset.cat !== id && !p.hidden) { p.querySelectorAll('video').forEach(v => QUIET.stop(v)); } p.hidden = p.dataset.cat !== id; }); halt();
-    tabs.forEach(b => b.setAttribute('aria-pressed', b.dataset.to === id));
+    tabs.forEach(b => b.setAttribute('aria-pressed', b.dataset.to === id)); $('#one').hidden = id !== 'ads';
   };
   tabs.forEach(b => { b.onclick = () => { turn(b.dataset.to); try { history.replaceState(null, '', '#' + b.dataset.to); } catch { } if (scrollY > 200) scrollTo({ top: 0, behavior: 'instant' }); }; });
 
   // ads: everything, or one client. "All" starts with a few rows, the button under them opens the rest
   const more = $('#more'), rest = $('#rest'), { ads } = ADS, first = innerWidth <= 860 ? 12 : 20; let kind = 'All', open = false;
-  ADS.fill(more, ads); const cards = [...more.children], kinds = ['All', ...ADS.kinds.filter(k => ads.filter(a => a.includes(k)).length > 2)];
+  const one = $('#one select'); ADS.fill(more, ads); const cards = [...more.children], kinds = ['All', ...ADS.kinds.filter(k => ads.filter(a => a.includes(k)).length > 2)];
   const sort = () => {
     let n = 0; const full = kind === 'All'; rest.hidden = !full || open;
     cards.forEach((f, i) => { const on = full ? open || i < first : ads[i].includes(kind); f.hidden = !on; n += on; if (!on) QUIET.stop(f.querySelector('video')); });
-    more.setAttribute('aria-label', `${n} vertical ads`); all('#kinds button').forEach(b => b.setAttribute('aria-pressed', b.textContent === kind));
+    more.setAttribute('aria-label', `${n} vertical ads`); all('#kinds button').forEach(b => b.setAttribute('aria-pressed', b.textContent === kind)); one.value = kind;
   };
   $('#kinds').innerHTML = kinds.map(k => `<button>${k}</button>`).join('');
   all('#kinds button').forEach(b => { b.onclick = () => { kind = b.textContent; sort(); }; });
+  one.innerHTML = kinds.map(k => `<option value="${k}">${k === 'All' ? 'All clients' : k}</option>`).join(''); one.onchange = () => { kind = one.value; sort(); };
   rest.textContent = `Show all ${ads.length} ads`; rest.onclick = () => { open = true; sort(); cards[first].querySelector('button')?.focus({ preventScroll: true }); }; sort();
 
   const Y = 'https://www.youtube.com/watch?v=';

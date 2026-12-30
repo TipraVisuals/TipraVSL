@@ -27,9 +27,10 @@
 </header>
 
 <main id="all" class="wrap">
-  <a class="back" href="/#work"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg>Back to home</a>
+  <a class="back" href="/#work" aria-label="Back to home"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg>Back to home</a>
   <h1>All work</h1>
-  <div id="cats" role="group" aria-label="Show one kind of work"><button data-to="ads">Ads</button><button data-to="letters">Sales letters</button><button data-to="youtube">YouTube videos</button><button data-to="company">Company films</button></div>
+  <label class="pick-one" id="one"><select aria-label="Show ads by client"></select><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></label>
+  <div id="cats" role="group" aria-label="Show one kind of work"><button data-to="ads">Ads</button><button data-to="letters" aria-label="Sales letters"><span class="l">Sales letters</span><span class="s">VSLs</span></button><button data-to="youtube" aria-label="YouTube videos"><span class="l">YouTube videos</span><span class="s">YouTube</span></button><button data-to="company" aria-label="Company films"><span class="l">Company films</span><span class="s">Films</span></button></div>
   <section class="cat" data-cat="ads" aria-label="Ads"><div class="kinds" id="kinds" role="group" aria-label="Show ads by client"></div><div class="reel more" id="more" role="region"></div><button class="rest" id="rest"></button></section>
   <section class="cat" data-cat="letters" aria-label="Sales letters" hidden><div class="pair"><figure class="full"><video controls playsinline preload="none" poster="img/founders-vsl.webp" src="media/founders-vsl.mp4?v=14" aria-label="The Founders Ads video sales letter, 4 minutes 16 seconds"></video><figcaption><h3>Founders Ads</h3><p>Sales letter, 4:16</p></figcaption></figure><figure class="full"><video controls playsinline preload="none" poster="img/harpos-vsl.webp" src="media/harpos-vsl.mp4?v=14" aria-label="The Harp OS video sales letter, 3 minutes 11 seconds"></video><figcaption><h3>Harp OS</h3><p>Sales letter, 3:11</p></figcaption></figure></div></section>
   <section class="cat" data-cat="youtube" aria-label="YouTube videos" hidden><div class="films"><div class="peek" id="peek"><button aria-label="Play the selected video"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg></button></div><ul id="films"></ul></div></section>

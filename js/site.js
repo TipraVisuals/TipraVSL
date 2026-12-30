@@ -53,9 +53,11 @@
   };
   let due = 0; addEventListener('scroll', () => { due ||= requestAnimationFrame(() => { due = 0; mark(); }); }, { passive: true }); mark();
 
+  // The small boxes floating in the first screen (laptops: all six beside the video, phones: the first four).
   // Followings, read from each client's own public page on 29 Dec 2026
   $('#faces').innerHTML = [['alexcosta', 'Alex Costa', '4.16M', 'YouTube', '@alexcosta'], ['ruri', 'Ruri Ohama', '1.55M', 'YouTube', '@RuriOhama'], ['benkelly', 'Ben Kelly', '865K', 'Instagram', 'benkellyone'], ['jackcole', 'Jack Cole', '486K', 'YouTube', '@itsjackcole'], ['camilo2', 'Camilo Castaneda', '158K', 'YouTube', '@camicees'], ['joshlyons', 'Josh Lyons', '151K', 'Instagram', 'joshlyons.sales']]
-    .map(([i, n, f, on, at]) => `<li><a href="https://www.${on.toLowerCase()}.com/${at}" target="_blank" rel="noopener"><img src="img/${i}.jpg" alt=""><b>${f}</b><span>${n}<small>${on}</small></span></a></li>`).join('');
+    .map(([i, n, f, on, at]) => `<li><a href="https://www.${on.toLowerCase()}.com/${at}" target="_blank" rel="noopener" aria-label="${n}, ${f} on ${on}"><img src="img/${i}.jpg" alt=""><span>${n}<small>${f}<i> on ${on}</i></small></span></a></li>`).join('');
+  new IntersectionObserver(([e]) => $('#faces').classList.toggle('still', !e.isIntersecting)).observe($('#open'));
 
   // The four ads on the homepage. To swap one: take another name from the list in js/ads.js. All the work is on work.html.
   const PICKS = ['ad-1000', 'k2o-routine', 'ad-141k', 'ad-harpos'];
@@ -77,7 +79,7 @@
   const voices = [
     ['Jack Cole', 'jackcole-testimonial.mp3', '0:14', 'I have watched the videos you’ve created perhaps 1,100 times.', 'Coach for video editors', '486K', 'YouTube subscribers', 'jackcole', [0, 1, 1, 0, 0, 3, 19, 42, 44, 35, 23, 25, 39, 43, 42, 29, 16, 14, 43, 97, 99, 49, 32, 46, 54, 58, 60, 59, 66, 79, 71, 52, 57, 47, 25, 14, 13, 10, 19, 33, 33, 34, 47, 58, 50, 30, 23, 16, 6, 1, 0, 0, 0, 0, 0, 2, 11, 24, 27, 34, 42, 55, 82, 87, 62, 52, 54, 47, 44, 57, 85, 88, 62, 43, 22, 6, 1, 0, 0, 0, 0, 0, 0, 0, 1, 10, 30, 60, 87, 74, 38, 47, 94, 99, 75, 54, 43, 25, 26, 44, 45, 48, 43, 45, 67, 79, 63, 47, 41, 36, 23, 14, 17, 20, 30, 46, 52, 46, 40, 22, 11, 18, 41, 59, 46, 49, 67, 58, 50, 65, 75, 70, 45, 16, 3, 5, 34, 74, 73, 71, 84, 77, 66, 48, 41, 41, 44, 44, 43, 46, 39, 40, 54, 61, 70, 71, 76, 77, 66, 47, 21, 5, 1, 1, 1, 1, 1, 1, 2, 16, 42, 66, 94, 99, 89, 54, 44, 43, 32, 17, 8, 3, 1, 0, 1, 5, 8, 5, 1, 0, 1, 3, 14, 44, 79, 86, 74, 55, 55, 60, 62, 62, 58, 50, 39, 21, 10, 27, 51, 37, 18, 13, 10, 11, 15, 13, 8, 3, 1, 1]],
     ['Josh Lyons', 'josh.mp3', '0:12', 'It was just excellent, so thank you so much.', 'Sales coach', '151K', 'Instagram followers', 'joshlyons', [13, 23, 47, 67, 62, 70, 93, 87, 59, 43, 46, 43, 43, 55, 48, 52, 60, 71, 91, 99, 99, 87, 59, 47, 65, 64, 38, 32, 45, 46, 31, 25, 37, 55, 62, 70, 85, 79, 48, 19, 8, 5, 3, 3, 2, 3, 6, 10, 15, 34, 67, 71, 55, 42, 31, 33, 60, 68, 42, 23, 22, 27, 22, 12, 9, 13, 25, 33, 33, 30, 31, 41, 68, 89, 75, 65, 79, 80, 48, 31, 38, 41, 39, 27, 24, 34, 34, 48, 65, 70, 63, 40, 23, 21, 17, 9, 5, 5, 4, 3, 3, 9, 22, 33, 46, 75, 98, 97, 81, 61, 57, 80, 75, 45, 27, 41, 69, 86, 86, 84, 77, 55, 27, 11, 5, 4, 3, 2, 6, 13, 21, 45, 86, 99, 94, 82, 64, 57, 79, 88, 78, 69, 61, 50, 30, 24, 50, 83, 90, 73, 46, 32, 25, 13, 5, 3, 2, 1, 1, 1, 5, 27, 70, 96, 84, 58, 39, 33, 41, 50, 40, 48, 65, 50, 35, 31, 32, 25, 13, 7, 11, 28, 42, 41, 55, 57, 38, 26, 27, 42, 63, 63, 66, 55, 29, 18, 16, 10, 9, 17, 26, 25, 21, 26, 45, 57, 50, 38, 41, 40, 26, 22, 32, 35, 27, 16, 9, 6, 4, 3]]];
-  $('#notes').innerHTML = voices.map(([n, f, d, q, w, num, on, i, b]) => `<figure class="note-v"><blockquote>“${q}”</blockquote><div class="tape"><button aria-label="Play ${n}’s voice note, ${d}"><svg viewBox="0 0 20 20"><path d="M4 2l14 8-14 8z"/></svg></button><div class="wave" aria-hidden="true"><canvas></canvas></div><time>${d}</time></div><div class="who"><img src="img/${i}.jpg" alt="" loading="lazy"><p><b>${n}</b>${w}</p><p class="num"><b>${num}</b>${on}</p></div><audio preload="none" src="media/${f}?v=14"></audio></figure>`).join('');
+  $('#notes').innerHTML = voices.map(([n, f, d, q, w, num, on, i, b]) => `<figure class="note-v"><blockquote>“${q}”</blockquote><div class="tape"><button aria-label="Play ${n}’s voice note, ${d}"><svg viewBox="0 0 20 20"><path d="M4 2l14 8-14 8z"/></svg></button><div class="wave" aria-hidden="true"><canvas></canvas></div><time>${d}</time></div><div class="who"><img src="img/${i}.jpg" alt="" loading="lazy"><p><b>${n}</b>${w}</p><p class="num"><b>${num}</b>${on.split(' ')[0]}</p></div><audio preload="none" src="media/${f}?v=14"></audio></figure>`).join('');
   all('.note-v').forEach((n, at) => {
     const a = n.querySelector('audio'), b = n.querySelector('button'), path = b.querySelector('path'), label = b.getAttribute('aria-label');
     b.onclick = () => a.paused ? (a.play().catch(() => { })) : a.pause();
@@ -116,7 +118,7 @@
     ['This is perfect, no revisions at all.', 'Ben Kelly', 'Business acquisitions creator', 'benkelly', '865K', 'Instagram followers'],
     ['HOTTT DANGGGG SO GOOOD', 'Nathan Udomsri', 'Founder, Lurn Lending', 'nathan', '10.8K', 'YouTube subscribers'],
     ['You’re like better than a full time US team member working with me in person.', 'Scott Millard', 'Business owner', 'scott-millard']];
-  $('#quotes').innerHTML = quotes.map(([q, n, w, i, num, on]) => `<li><q>${q}</q><div class="who"><img src="img/${i}.jpg" alt="" loading="lazy"><p><b>${n}</b>${w}</p>${num ? `<p class="num"><b>${num}</b>${on}</p>` : ''}</div></li>`).join('');
+  $('#quotes').innerHTML = quotes.map(([q, n, w, i, num, on]) => `<li><q>${q}</q><div class="who"><img src="img/${i}.jpg" alt="" loading="lazy"><p><b>${n}</b>${num ? `${num} on ${on.split(' ')[0]}` : w}</p></div></li>`).join('');
 
   // One file holds raw and finished together, so the two can never drift apart. Tall clips sit side by side, wide ones on top of each other.
   // Each half has its own layer that is painted once per video frame. Dragging only moves the edge between them, it paints nothing.
