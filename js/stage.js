@@ -87,7 +87,7 @@
   const atlas = L.load(small ? 'img/atlas-s.webp' : 'img/atlas.webp', () => { loaded = performance.now(); canvas.classList.add('on'); R.initTexture(atlas); R.compile(scene, cam); }, undefined, () => document.documentElement.classList.add('no-gl'));
   atlas.anisotropy = tall ? 2 : 8; let loaded = 0;
   const still = L.load(tall ? 'img/wall-tall.jpg' : 'img/wall-wide.jpg', t => R.initTexture(t)); still.minFilter = THREE.LinearFilter; still.generateMipmaps = false;
-  const video = QUIET.make(tall ? 'media/ad-raw-finished.mp4' : 'media/raw-finished.mp4', document.body);
+  const video = QUIET.make(tall ? 'media/ad-raw-finished.mp4?v=15' : 'media/raw-finished.mp4?v=15', document.body);
   const film = new THREE.VideoTexture(video); film.minFilter = THREE.LinearFilter;
 
   const PEAKS = [4,9,7,61,53,26,41,86,88,20,8,4,43,24,11,60,24,11,53,30,51,62,100,100,93,49,34,11,61,62,16,8,19,39,36,11,8,15,31,51,33,50,71,75,40,8,4,46,70,50,25,28,17,4,18,73,50,5,3,21,17,4,27,21,14,6,39,96,55,42,29,78,75,14,7,29,25,30,25,9,4,32,11,17,51,38,59,49,25,4,12,21,22,13,91,74,83,57,46,17,58,84,45,15,6,21,29,82,60,64,66,62,42,10,3,11,10,14,92,80,77,62,66,18,32,71,77,57];
@@ -203,10 +203,11 @@
   const s = new THREE.Shape(); s.moveTo(-.13, .2); s.lineTo(.13, .2); s.lineTo(.13, .04); s.lineTo(0, -.12); s.lineTo(-.13, .04); const tip = new THREE.Mesh(new THREE.ShapeGeometry(s), red);
   head.add(line, tip); scene.add(head);
 
-  let follow = null, skip = 0, seen = '', p = -1, end = 0, slow = 0, quality = 1, clock = 0, last = 0, playing = false, usesFilm = false;
+  let tick = 0, beat = 16, best = 16, drew = false, moving = false, skip = 0, p = -1, end = 0, endV = 0, atEnd = false, slow = 0, quality = 1, clock = 0, last = 0, playing = false, usesFilm = false;
   const screenEl = story.querySelector('.screen'); let vis = 1, W = 0, H = 0, fullW = 0, fullH = 0;
   const place = (m, x, y, z, rx, ry, rz, k) => m.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(k, k, k));
-  const ratio = () => Math.min(devicePixelRatio || 1, W < 800 ? 1.6 : 1.75) * quality;
+  // never more than 3 million pixels: a wide screen on the small graphics chip of a laptop (Tipra's: 3440 wide, AMD 610M, 12 ms a picture) can't draw more in time
+  const ratio = () => Math.min(devicePixelRatio || 1, W < 800 ? 1.6 : 1.75, Math.sqrt(3e6 / (W * H || 1))) * quality;
   function size() {
     // measure the canvas itself: on phones it is taller than the visible part while the address bar shows
     const w = canvas.clientWidth, h = canvas.clientHeight; vis = Math.min(1, screenEl.clientHeight / h) || 1; if (w === W && h === H) return;
@@ -225,34 +226,105 @@
   // stacked lines, then the wall that turns from raw into finished. One or two scrolls take you through all of it.
   // It only ever plays forward. While the page flies past (a tap on a tab, a hard flick) it holds still, scrolling up leaves it as it
   // is, and it resets where nobody sees it: to the start once it is below the screen, to the finished video once it is above.
-  let speed = 0, drift = 0, rush = 0, wasTop = null;
+  // Somebody who scrolls fast is held there once (brake) and sees the whole thing in one go, about five seconds: timeline, cuts,
+  // graphics, sound, finished video (hop). Never leave out the cutting, "That was the charm" (Tipra, 30 Dec 2026).
+  // A tap on a link to a section flies past untouched.
+  let speed = 0, drift = 0, rush = 0, wasTop = null, hop = false, hold = () => { }, jump = location.hash.length > 1 ? performance.now() + 2500 : 0, peak = 0;   // somebody who arrives at a section from another page isn't held either
   const target = () => {
     const top = story.getBoundingClientRect().top, f = top / (screenEl.clientHeight - story.offsetHeight);
     return top > innerHeight * .4 ? 0 : f < .42 ? .5 + .03 * clamp(f / .42) : .9;
   };
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a[href^="#"]')) jump = performance.now(); }, true);
+
+  // On a phone the flick keeps rolling after the finger has left. While the section is pinned nothing on it moves with the page, so
+  // the rolling can be taken away there without a visible jolt. A finger on the glass always scrolls, and after the showcase it is free.
+  let finger = false, braked = 0; const root = document.documentElement, touch = matchMedia('(pointer:coarse)');
+  ['touchstart', 'touchend', 'touchcancel'].forEach(n => addEventListener(n, e => { finger = e.touches.length > 0; }, { passive: true }));
+  const brake = now => {
+    if (finger || now - braked < 90) return; braked = now;
+    if (touch.matches) { root.style.overflowY = 'hidden'; setTimeout(() => { root.style.overflowY = ''; }, 50); }
+    scrollTo({ top: scrollY, behavior: 'instant' });
+  };
+
+  // Resistance (Tipra, 30 Dec 2026: "an understandable amount of pressure, like push"): until the finished video is up, the pinned
+  // showcase takes only half of what a mouse wheel or touchpad gives and never lets go of the page. Pushing harder builds a little
+  // faster (press). After that the finished video stays for a moment, and the rest of the same push is swallowed too.
+  let press = 0, doneAt = 0; const STAY = 700, open4 = now => doneAt > 0 && now - doneAt > STAY;
+  if (!calm) {
+    const room = () => story.getBoundingClientRect().bottom - screenEl.clientHeight - 2;
+    const held = now => !jump && story.getBoundingClientRect().top <= 1 && room() > -40 && !open4(now);
+    const push = px => { press = clamp(press + px / 1600); scrollTo({ top: scrollY + Math.min(px * .5, room()), behavior: 'instant' }); };
+    // a finger that comes down while the showcase holds gets the same resistance. One that was already scrolling isn't touched, brake takes its flick
+    let y0 = null, mine = null;
+    const down = e => { y0 = e.touches.length === 1 && held(performance.now()) ? e.touches[0].clientY : null; mine = null; };
+    const move = e => {
+      if (y0 === null || e.touches.length !== 1 || !e.cancelable) return; const y = e.touches[0].clientY, d = y0 - y;
+      if (mine === null) { if (!d) return; mine = d > 0; } if (!mine) return;
+      e.preventDefault(); y0 = y; push(d);
+    };
+    const key = e => {
+      const px = { ArrowDown: 60, PageDown: innerHeight * .8, ' ': innerHeight * .8 }[e.key];
+      if (!px || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || /^(BUTTON|INPUT|TEXTAREA|SELECT|VIDEO)$/.test(e.target.tagName) || !held(performance.now())) return;
+      e.preventDefault(); push(px);
+    };
+    let last = 0, tail = false;
+    const wheel = e => {
+      if (e.ctrlKey || e.deltaY <= 0 || jump) { tail = false; return; }
+      const now = performance.now();
+      const px = e.deltaY * (e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? innerHeight : 1);
+      if (held(now)) { tail = true; e.preventDefault(); push(px); }
+      else if (tail && now - last < 90 && now - doneAt < STAY + 900) e.preventDefault();
+      else tail = false;
+      last = now;
+    };
+    // it only listens while the showcase is on screen and not through yet. The rest of the time the browser scrolls without asking the page
+    let on = false; hold = want => { if (want === on) return; on = want; tail = false; const f = (want ? addEventListener : removeEventListener).bind(window); f('wheel', wheel, { passive: false }); f('touchstart', down, { passive: true }); f('touchmove', move, { passive: false }); f('keydown', key); };
+  }
+
+  // The picture lies on the page itself: behind the first screen and the showcase it sticks, at the end it belongs to the contact
+  // section. The browser moves it together with the page, so it can never trail behind the finger.
+  const set = document.createElement('div'); set.id = 'set'; canvas.before(set); set.append(canvas);
+  let lies = '', mode = 'top';
+  const lay = (sBox, box) => {
+    if (box.top < H * 2.2 && sBox.bottom <= 0) mode = 'end'; else if (sBox.bottom > -H * .5 || box.top > H * 3) mode = 'top';
+    const y = scrollY, t = mode === 'end' ? Math.round(box.top + y) : 0, h = mode === 'end' ? H : Math.round(sBox.bottom + y + H - screenEl.clientHeight), k = t + '/' + h;
+    if (k !== lies) { lies = k; set.style.top = t + 'px'; set.style.height = h + 'px'; }
+  };
 
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+    // a slow graphics chip gets a slightly smaller picture instead of a stutter. `beat` is the time between two screen refreshes now, `best` the shortest seen
+    const gap = now - tick; tick = now;
+    if (gap > 0 && gap < 100 && loaded && now - loaded > 1500) { beat += (gap - beat) * .06; best = Math.min(best, beat); slow = clamp(slow + (drew && (beat > 21 || (best < 10 && beat > 12.5)) ? 1 : -.5), 0, 60); if (slow === 60 && quality > .6) { quality *= .82; slow = 0; R.setPixelRatio(ratio()); } }
+    // screens with 120 to 240 pictures a second don't need all of them from here: about 80 while the clips only drift, about 120 while the showcase plays
+    // the logo at the end: about 120 while it forms or follows the mouse, an even 60 while it rests
+    if (now - last < (hop || moving ? 6 : atEnd ? 13.2 : 10)) return;
+    const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; drew = false;
     if (!loaded || document.hidden) return;
-    // a slow graphics card gets a slightly smaller picture instead of a stutter
-    slow = clamp(slow + (dt > .036 ? 1 : -.5), 0, 60); if (slow === 60 && quality > .6) { quality *= .8; slow = 0; R.setPixelRatio(ratio()); }
     const box = contact.getBoundingClientRect(), sBox = story.getBoundingClientRect();
-    const inStory = sBox.bottom > 0 && (sBox.top < innerHeight || open.getBoundingClientRect().bottom > 0), inEnd = box.top < innerHeight;
-    if (sBox.bottom <= 0 || sBox.top >= innerHeight) { const rest = sBox.top > 0 ? 0 : .9; speed = 0; if (p !== rest) { p = rest; window.stageProgress && window.stageProgress(p, false); } }
-    rush += ((wasTop === null || !dt ? 0 : Math.abs(sBox.top - wasTop) / innerHeight / dt) - rush) * (1 - Math.exp(-dt * 14)); wasTop = sBox.top;
-    if (!inStory && !inEnd) { if (playing) { QUIET.stop(video); playing = false; } slow = 0; return; }
-    const due = target(); if (p < 0) p = due; const t = rush > 2 && !calm ? p : Math.max(p, due); if (calm) p = t; const before = p, most = t > .8 && p < .5 ? .36 : .175;
-    speed += (clamp((t - p) * 5, 0, most) - speed) * (1 - Math.exp(-dt * 6)); p = clamp(p + speed * dt);
+    lay(sBox, box); const inStory = sBox.bottom > 0 && (sBox.top < innerHeight || open.getBoundingClientRect().bottom > 0), inEnd = box.top < innerHeight;
+    if (sBox.bottom <= 0 || sBox.top >= innerHeight) { const rest = sBox.top > 0 ? 0 : .9; speed = 0; hop = false; press = 0; doneAt = 0; hold(false); if (p !== rest) { p = rest; window.stageProgress && window.stageProgress(p, false); } }
+    const down = wasTop !== null && sBox.top < wasTop; rush += ((wasTop === null || !dt ? 0 : Math.abs(sBox.top - wasTop) / innerHeight / dt) - rush) * (1 - Math.exp(-dt * 14)); wasTop = sBox.top;
+    peak = Math.max(down ? rush : 0, peak * Math.exp(-dt * 2.5));   // how fast the visitor came in
+    if (!inStory && !inEnd) { if (playing) { QUIET.stop(video); playing = false; } slow = 0; moving = false; return; }
+    if (jump && now - jump > 300 && rush < .1) jump = 0;
+    const due = target(); if (p < 0) p = due; const t = jump ? p : Math.max(p, p > .56 ? .9 : due); if (calm) p = t; const before = p;
+    if (!hop && !jump && !calm && p < .5 && (due > .8 || (peak > 3 && sBox.top < innerHeight * .45))) hop = true;
+    if (p < .88) doneAt = 0; else doneAt ||= now;
+    hold(inStory && !jump && !(doneAt && now - doneAt > STAY + 1000)); press *= Math.exp(-dt * 1.6);
+    if (!calm && !jump && !open4(now) && down && rush > .6 && sBox.top <= 0 && sBox.bottom > screenEl.clientHeight) brake(now);
+    const pace = (p < .06 ? .3 : p < .21 ? .15 : p < .54 ? .165 : .26) * (.8 + .4 * press);   // the cutting gets the most time: about 4 seconds, the whole thing about 5
+    speed += (clamp(((hop ? .9 : t) - p) * 5, 0, pace) - speed) * (1 - Math.exp(-dt * 6)); p = Math.min(p + speed * dt, Math.max(p, t, hop ? .9 : 0)); if (hop && p > .88) hop = false;
     drift = p > .3 && p < .7 ? drift + dt * .5 : p < .05 ? 0 : drift;
     clock += dt * (calm ? 0 : 1) + Math.abs(p - before) * (p < .3 ? 90 : 0);
-    const eT = inStory ? 0 : seg(H - box.top, H * .02, H * .46); end += (eT - end) * (1 - Math.exp(-dt * 5)); if (inStory) end = 0;
-    // the logo belongs to its section: it comes up together with the grey part and leaves with it, a breath behind the finger
-    const home = -box.top / H * fullH; follow = !inEnd ? null : follow === null || calm || Math.abs(home - follow) > fullH * .6 ? home : follow + (home - follow) * (1 - Math.exp(-dt * 16)); const rides = follow !== null && Math.abs(home - follow) > fullH * .0004;
+    const eT = inStory ? 0 : seg(H - box.top, H * .02, H * .46); atEnd = !inStory && inEnd;
+    // a spring without overshoot: the pieces pick up speed softly and land softly, also when the scrolling changes direction halfway
+    for (let k = 0, h = dt / 4; k < 4; k++) { endV += ((eT - end) * 20 - endV * 8.94) * h; end = clamp(end + endV * h); } if (inStory) end = endV = 0;
     const q = inStory ? p : 0;
 
+    moving = Math.abs(p - before) > 1e-5 || (end > .001 && end < .998) || (atEnd && Math.abs(mx - cx) + Math.abs(my - cy) > .004);
     // nothing on the move: every second frame is enough, which keeps phones cool and the scrolling smooth
-    const still2 = !rides && Math.abs(p - before) < 1e-5 && (inStory ? p > .7 : end > .995 || end < .001), at = sBox.top + '/' + box.top; skip = still2 && at === seen ? skip ^ 1 : 0; seen = at; if (skip) return;
+    skip = !hop && Math.abs(p - before) < 1e-5 && (inStory ? p > .7 : !atEnd) ? skip ^ 1 : 0; if (skip) return;
 
     U.time.value = clock; U.intro.value = calm ? 2 : seg(now - loaded, 0, 2200) * 1.05;
     U.A.value.set(seg(q, .035, .165), seg(q, .3, .42), seg(q, .41, .52));
@@ -264,7 +336,7 @@
     const dark = ease(seg(q, .55, .66)); U.bg.value.copy(day).lerp(night, dark); R.setClearColor(U.bg.value);
     U.fog.value.set(tall ? 8 : 9, 19).lerp(new THREE.Vector2(16, 40), ease(seg(q, .08, .2)));
 
-    cx += (mx - cx) * .05; cy += (my - cy) * .05;
+    const follow = 1 - Math.exp(-dt * 4); cx += (mx - cx) * follow; cy += (my - cy) * follow;
     cam.position.set(cx * 1.2, -cy * .8, 0); cam.rotation.set(-cy * .05, -cx * .06, 0);
 
     // timeline: seen from the side, running off into the distance
@@ -277,20 +349,18 @@
     // wall: 16:9 on wide screens, 9:16 on phones
     const ar = tall ? 9 / 16 : 16 / 9; let h = Math.min(fullH * vis * (tall ? .57 : .7), fullW * .8 / ar), y = fullH * (.5 - vis * (tall ? .39 : .44));
     const grow = ease(seg(q, .925, 1)); h *= 1 + grow * .13; y *= 1 - grow;
-    y += Math.max(0, -screenEl.getBoundingClientRect().top) / H * fullH;   // leaves together with its text when the section scrolls away
     U.grid.value.z = ar; U.grid.value.w = 1;
     const settle = 1 - ease(seg(q, .62, .78)); place(U.M2.value, 0, y, -10, settle * -.18, settle * .5 + cx * .08 * (1 - grow), 0, h);
 
     // the mark
-    const away = follow || 0;
-    if (a < .9) place(U.M3.value, 0, fullH * .24 + away, -10, 0, 0, 0, Math.min(fullW * .36, fullH * .2));
-    else place(U.M3.value, fullW * .24, fullH * .02 + away, -10, cy * .25, -.32 + cx * .5, 0, Math.min(fullW * .2, fullH * .36));
+    if (a < .9) place(U.M3.value, 0, fullH * .24, -10, 0, 0, 0, Math.min(fullW * .36, fullH * .2));
+    else place(U.M3.value, fullW * .24, fullH * .02, -10, cy * .25, -.32 + cx * .5, 0, Math.min(fullW * .2, fullH * .36));
 
     const want = q > .5 && inStory;
     if (sBox.top < innerHeight && video.preload === 'none') { video.preload = 'auto'; video.load(); }
     if (want !== playing) { playing = want; want ? QUIET.play(video) : QUIET.stop(video); }
     if (!usesFilm && playing && video.readyState >= 3 && video.currentTime > .05) { usesFilm = true; U.film.value = film; }
-    R.render(scene, cam);
+    R.render(scene, cam); drew = true;
     window.stageProgress && window.stageProgress(p, inStory);
   }
   requestAnimationFrame(frame);

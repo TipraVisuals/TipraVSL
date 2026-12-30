@@ -2,16 +2,24 @@
   const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // The first thing on the page. Until Tipra's own VSL is recorded it is Sam's, with a label that says so.
-  // For the own one: put the file in media/, its still in img/, fill in both names, empty the label, and give Sam's VSL back its place at the top of Selected work.
+  // The first thing on the page: Tipra's own VSL. Until it is there the box shows the logo and one line.
+  // To put it in: the file in media/, its still in img/, then src, poster and name here. Sam's VSL is on the work page.
   // Outreach messages can link to tipravisuals.com/#watch
-  const VSL = { src: 'media/founders-vsl.mp4?v=14', poster: 'img/founders-vsl.webp', label: 'Sales letter we made for Founders Ads', name: 'The Founders Ads video sales letter, 4 minutes 16 seconds' };
+  const VSL = { src: '', poster: '', label: '', name: '' };
   $('#watch').innerHTML = VSL.src
     ? `<video controls playsinline preload="none" poster="${VSL.poster}" src="${VSL.src}" aria-label="${VSL.name}"></video>`
-    : '<div class="soon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg><p>Your VSL goes here</p></div>';
+    : `<div class="soon">${$('.brand [data-logo]').innerHTML}<p>Our video is coming soon</p></div>`;
   if (VSL.src && VSL.label) $('#watch').insertAdjacentHTML('afterend', `<p class="whose">${VSL.label}</p>`);
 
-  $('#watch video')?.addEventListener('play', () => $('.whose')?.remove(), { once: true });
+  $('#watch video')?.addEventListener('play', () => { const w = $('.whose'); if (w) w.style.visibility = 'hidden'; }, { once: true });
+  all('video[controls]').forEach(v => PLAYER(v));
+
+  // Coming from work.html to a section: be there at once, and once more when everything has its height. Not after the visitor has moved.
+  if (location.hash.length > 1 && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+    const root = document.documentElement, go = () => { const to = document.getElementById(location.hash.slice(1)); if (to && !moved) to.scrollIntoView({ behavior: 'instant' }); }; let moved = false;
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(n => addEventListener(n, () => { moved = true; }, { once: true, passive: true }));
+    root.style.scrollBehavior = 'auto'; setTimeout(go); addEventListener('load', () => setTimeout(() => { go(); root.style.scrollBehavior = ''; }, 60));
+  }
 
   // story copy follows the 3D stage
   const parts = all('.screen>[data-from]').map(el => ({ el, a: +el.dataset.from, b: +el.dataset.to })), end = $('.end');
@@ -49,95 +57,21 @@
   $('#faces').innerHTML = [['alexcosta', 'Alex Costa', '4.16M', 'YouTube'], ['ruri', 'Ruri Ohama', '1.55M', 'YouTube'], ['benkelly', 'Ben Kelly', '865K', 'Instagram'], ['jackcole', 'Jack Cole', '486K', 'YouTube'], ['camilo2', 'Camilo Castaneda', '158K', 'YouTube'], ['joshlyons', 'Josh Lyons', '151K', 'Instagram']]
     .map(([i, n, f, on]) => `<li><img src="img/${i}.jpg" alt=""><b>${f}</b><span>${n}<small>${on}</small></span></li>`).join('');
 
-  // moving work
-  const F = 'Founders Ads', C = 'Create Scale', H = 'Harp OS', M = 'Harp Media', S = 'StreetConvos', D = 'Daylight Bucks', I = 'Street interviews';
-  const ads = [
-    ['ad-1000', '1,000 ads of my own face', F],
-    ['ad-mntn', 'The halo effect', C],
-    ['ad-141k', 'The $141K podcast clip', F],
-    ['ad-harpos', 'Hire me for 50K', 'Harp OS'],
-    ['ad-reps', 'Bad on camera is just not enough reps', F],
-    ['ad-fatigue', 'Your ads are fatiguing', F],
-    ['ad-harder', 'Make it harder to buy', C],
-    ['ad-status', 'The future of health is status', C],
-    ['hos-runs', 'What my agency runs on', H],
-    ['ad-q1', 'Before you spend your Q1 budget', F],
-    ['ad-comeback', 'Why customers never come back', F],
-    ['ad-idea', 'How to get an idea', C],
-    ['ad-same', 'Why does everyone look the same?', C],
-    ['hos-courses', 'No more courses, just the system', H],
-    ['ad-500k', 'Stuck at 500K', F],
-    ['ad-burnout', 'Why your ads keep burning out', F],
-    ['ad-three', 'Counting to three', C],
-    ['ad-past', 'Selling you the past', C],
-    ['hos-problems', 'Every agency has the same two problems', H],
-    ['ad-hiding', 'Hiding behind my brand', F],
-    ['ad-advice', 'The advice that burned my budget', F],
-    ['ad-person', 'A brand is a person', C],
-    ['ad-ai', 'The fight against AI content is over', C],
-    ['hos-yours', 'Built for us, now it’s yours', H],
-    ['ad-face', 'Scared to be the face', F],
-    ['ad-order', 'Order number 35,000', F],
-    ['k2o-routine', 'Would you drink your skincare routine?', 'K2O', I],
-    ['mf-takeout', '$4,000 a month on takeout', 'MegaFit Meals', I],
-    ['db-season', '$4,000 a season on hunting land', D, I],
-    ['sc-clarke1', 'An ad gets spotted in half a second', S],
-    ['hm-expired', 'Your ads aren’t broken, they’re expired', M],
-    ['db-another', 'Another season burned', D],
-    ['k2o-drink', 'What if your skincare was a drink?', 'K2O', I],
-    ['sc-ecom', 'Running out of ad creative?', S],
-    ['hm-trust', 'The trust recession', M],
-    ['db-leases', 'Hunting leases are a scam', D],
-    ['sc-call', 'The format that converts', S],
-    ['hm-skip', 'The ads you skip', M],
-    ['db-numbers', 'I ran the numbers on my lease', D],
-    ['sc-clarke2', 'The one lever left on Meta', S],
-    ['hm-believe', 'Nobody believes your UGC anymore', M],
-    ['db-amateur', 'Operator vs. amateur', D]
-  ];
-  const card = ([f, t, k]) => `<figure><div><video data-loop muted loop playsinline preload="none" poster="img/${f}.webp" src="media/${f}-loop.mp4" data-full="media/${f}.mp4?v=14"></video><button aria-label="Play ${t} with sound"></button></div><figcaption>${t}<small>${k}</small></figcaption></figure>`;
-  $('#reel').innerHTML = ads.slice(0, 4).map(card).join(''); $('#more').innerHTML = ads.map(card).join('');
-  // the buttons above the ads: everything, or one client. "All" starts with three rows, the button under them opens the rest
-  const reel = $('#reel'), more = $('#more'), cards = [...more.children], rest = $('#rest'), kinds = ['All', F, C, H, I, S, M, D].filter(k => k === 'All' || ads.filter(a => a.includes(k)).length > 2); let kind = 'All', open = false;
-  const sort = () => {
-    let n = 0; const full = kind === 'All'; reel.hidden = !full; rest.hidden = !full || open;
-    cards.forEach((f, i) => { const on = full ? i > 3 && (open || i < 22) : ads[i].includes(kind); f.hidden = !on; n += on; if (!on) QUIET.stop(f.querySelector('video')); });
-    more.classList.toggle('few', n < 5); more.setAttribute('aria-label', `${n} vertical ads`);
-    all('#kinds button').forEach(b => b.setAttribute('aria-pressed', b.textContent === kind));
-  };
-  $('#kinds').innerHTML = kinds.map(k => `<button>${k}</button>`).join('');
-  all('#kinds button').forEach(b => { b.onclick = () => { kind = b.textContent; sort(); more.scrollLeft = 0; }; });
-  rest.textContent = `Show all ${ads.length} ads`; rest.onclick = () => { open = true; sort(); cards[22].querySelector('button')?.focus({ preventScroll: true }); }; sort();
-  const see = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting && !calm) QUIET.play(v); else QUIET.stop(v); }), { threshold: .55 });
-  all('video[data-loop]').forEach(v => { v.muted = true; see.observe(v); });
-  // a tap starts the ad again from the top, with sound and controls
-  all('.reel button').forEach(b => { b.onclick = () => { const v = b.previousElementSibling; see.unobserve(v); QUIET.drop(v); v.controls = true; v.loop = v.muted = false; v.src = v.dataset.full; v.play().catch(() => { }); v.focus(); b.remove(); }; });
+  // The four ads on the homepage. To swap one: take another name from the list in js/ads.js. All the work is on work.html.
+  const PICKS = ['ad-1000', 'ad-mntn', 'ad-141k', 'ad-harpos'];
+  ADS.fill($('#reel'), PICKS.map(n => ADS.ads.find(a => a[0] === n)));
 
-  const Y = 'https://www.youtube.com/watch?v=';
-  const films = [
-    ['6TmFGLP-1bk.jpg', 'Buying a business with $0 down', 'Ben Kelly, 865K on Instagram', '12:04', '6TmFGLP-1bk'], ['6JBGxcRfDqE.jpg', 'Growing a pool company worth millions', 'Ben Kelly, 865K on Instagram', '17:46', '6JBGxcRfDqE'],
-    ['TxRftl749TI.jpg', 'Running a business in five hours a week', 'Ben Kelly, 865K on Instagram', '15:26', 'TxRftl749TI'], ['LfRywVdgq2k.jpg', 'How the rich invest', 'Jerremy Newsome, 21K on Instagram', '12:08', 'LfRywVdgq2k'],
-    ['Ahynilr_NMc.jpg', 'Authenticity closes deals', 'Josh Lyons, 151K on Instagram', '8:31', 'Ahynilr_NMc'], ['Bnoa6zEixnA.jpg', 'Starting over on Amazon', 'Kevin Pak, 34.6K subscribers', '14:09', 'Bnoa6zEixnA']];
-  $('#films').innerHTML = films.map(([i, t, w, d, u]) => `<li><a href="${Y}${u}" target="_blank" rel="noopener" data-i="img/${i}"><img src="img/${i}" alt="" loading="lazy"><b>${t}</b><small>${w}</small><time>${d}</time></a></li>`).join('');
-  // The big picture beside the list. All six pictures are loaded and stacked, so pointing at a row only brings one to the front.
-  // A click plays the real video from YouTube right there, on phones inside the tapped row.
-  const peek = $('#peek'), links = all('#films a'), home = peek.parentNode; let film = null;
-  peek.insertAdjacentHTML('afterbegin', films.map(([i]) => `<img src="img/${i}" alt="" loading="lazy">`).join(''));
-  const shots = [...peek.querySelectorAll('img')], pick = n => { links.forEach((l, i) => l.classList.toggle('on', i === n)); shots.forEach((m, i) => m.classList.toggle('on', i === n)); };
-  pick(0);
   const tube = $('.tube'), untube = () => { tube.querySelector('iframe')?.remove(); };
-  const halt = () => { untube(); if (!film) return; film.remove(); film = null; peek.classList.remove('playing'); if (peek.parentNode !== home) home.prepend(peek); };
-  const play = n => {
-    halt(); pick(n); all('audio,video[controls]').forEach(o => o.pause());
-    if (innerWidth <= 860) links[n].parentNode.prepend(peek);
-    film = document.createElement('iframe'); film.title = films[n][1]; film.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; film.allowFullscreen = true; film.referrerPolicy = 'strict-origin-when-cross-origin';
-    film.src = `https://www.youtube-nocookie.com/embed/${films[n][4]}?autoplay=1&rel=0&playsinline=1`; peek.append(film); peek.classList.add('playing');
-  };
   const inside = !/claudeusercontent\.com$/.test(location.hostname);   // the claude.ai preview blocks YouTube players, there a click opens YouTube
-  links.forEach((a, n) => { a.onmouseenter = a.onfocus = () => film || pick(n); a.onclick = e => { if (!inside || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); play(n); }; });
-  tube.onclick = e => { if (!inside || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); halt(); all('audio,video[controls]').forEach(o => o.pause()); const f = document.createElement('iframe'); f.title = 'Buying a business with $0 down'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.src = `https://www.youtube-nocookie.com/embed/${tube.dataset.yt}?autoplay=1&rel=0&playsinline=1`; tube.append(f); };
-  peek.querySelector('button').onclick = () => links[shots.findIndex(m => m.classList.contains('on'))].click();
-  document.addEventListener('play', e => { if (e.target.controls || e.target.tagName === 'AUDIO') halt(); }, true);
+  tube.onclick = e => { if (!inside || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); untube(); all('audio,video.own').forEach(o => o.pause()); const f = document.createElement('iframe'); f.title = 'Buying a business with $0 down'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.src = `https://www.youtube-nocookie.com/embed/${tube.dataset.yt}?autoplay=1&rel=0&playsinline=1`; tube.append(f); };
+  // Ben's video plays by itself like the clips below it: its first 25 seconds, silent. A tap plays the full video from YouTube with sound.
+  if (!calm) {
+    const clip = QUIET.make('media/ben-clip.mp4', tube); clip.onplaying = () => tube.classList.add('runs'); tube.prepend(clip);
+    new IntersectionObserver(([e]) => { if (e.isIntersecting && !tube.querySelector('iframe')) QUIET.play(clip); else QUIET.stop(clip); }, { threshold: .2 }).observe(tube);
+    new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { clip.preload = 'auto'; clip.load(); o.disconnect(); } }), { rootMargin: '700px 0px' }).observe(tube);
+    tube.addEventListener('click', () => { if (inside) QUIET.stop(clip); });
+  }
+  document.addEventListener('play', e => { if (e.target.matches('audio,video.own')) untube(); }, true);
 
   // voice notes, real waveforms, silent until pressed
   const voices = [
@@ -146,7 +80,7 @@
   $('#notes').innerHTML = voices.map(([n, f, d, q, w, num, on, i, b]) => `<figure class="note-v"><blockquote>“${q}”</blockquote><div class="tape"><button aria-label="Play ${n}’s voice note, ${d}"><svg viewBox="0 0 20 20"><path d="M4 2l14 8-14 8z"/></svg></button><div class="wave" aria-hidden="true"><canvas></canvas></div><time>${d}</time></div><div class="who"><img src="img/${i}.jpg" alt="" loading="lazy"><p><b>${n}</b>${w}</p><p class="num"><b>${num}</b>${on}</p></div><audio preload="none" src="media/${f}?v=14"></audio></figure>`).join('');
   all('.note-v').forEach((n, at) => {
     const a = n.querySelector('audio'), b = n.querySelector('button'), path = b.querySelector('path'), label = b.getAttribute('aria-label');
-    b.onclick = () => a.paused ? (all('audio,video[controls]').forEach(o => o !== a && o.pause()), a.play().catch(() => { })) : a.pause();
+    b.onclick = () => a.paused ? (a.play().catch(() => { })) : a.pause();
     a.onplay = () => { path.setAttribute('d', 'M4 2h4v16H4zM12 2h4v16h-4z'); b.setAttribute('aria-label', label.replace('Play', 'Pause')); };
     a.onpause = () => { path.setAttribute('d', 'M4 2l14 8-14 8z'); b.setAttribute('aria-label', label); };
     // the waveform: hairlines from the real recording, the colour glides through them, a click or drag jumps
@@ -184,9 +118,6 @@
     ['You’re like better than a full time US team member working with me in person.', 'Scott Millard', 'Business owner', 'scott-millard']];
   $('#quotes').innerHTML = quotes.map(([q, n, w, i, num, on]) => `<li><q>${q}</q><div class="who"><img src="img/${i}.jpg" alt="" loading="lazy"><p><b>${n}</b>${w}</p>${num ? `<p class="num"><b>${num}</b>${on}</p>` : ''}</div></li>`).join('');
 
-  // one voice at a time
-  document.addEventListener('play', e => { if (e.target.controls || e.target.tagName === 'AUDIO') all('audio,video[controls]').forEach(o => o !== e.target && o.pause()); }, true);
-
   // One file holds raw and finished together, so the two can never drift apart. Tall clips sit side by side, wide ones on top of each other.
   // Each half has its own layer that is painted once per video frame. Dragging only moves the edge between them, it paints nothing.
   all('.compare').forEach(box => {
@@ -196,11 +127,14 @@
     const paint = () => { if (v.readyState < 2) return; gf.drawImage(v, wide ? 0 : w, wide ? h : 0, w, h, 0, 0, w, h); gr.drawImage(v, 0, 0, w, h, 0, 0, w, h); box.classList.add('live'); };
     const loop = () => { paint(); stop(id); if (on) id = next(loop); };
     v.onloadeddata = loop;
-    let at = 38, due = 0; const move = x => { at = Math.min(100, Math.max(0, x)); due ||= requestAnimationFrame(() => { due = 0; box.style.setProperty('--at', at + '%'); cut.value = at; }); };
-    cut.oninput = () => move(+cut.value);
+    // the picture can be opened all the way, the handle stops 34px before the edge and stays whole, the line fades out there
+    let at = 38, due = 0, size = 0; const show = () => { const x = at / 100 * size, k = Math.min(size - 34, Math.max(34, x)); box.style.setProperty('--at', at + '%'); box.style.setProperty('--knob', k + 'px'); box.style.setProperty('--line', Math.max(0, 1 - Math.abs(x - k) / 14)); box.classList.toggle('only-fin', at < 24); box.classList.toggle('only-raw', at > 76); };
+    new ResizeObserver(() => { size = box.clientWidth; show(); }).observe(box);
+    const move = x => { at = Math.min(100, Math.max(0, x)); due ||= requestAnimationFrame(() => { due = 0; show(); cut.value = at; }); };
+    cut.oninput = () => move(+cut.value); cut.onkeydown = () => box.classList.add('keys'); cut.onkeyup = e => { if (e.key === 'Tab') box.classList.add('keys'); }; cut.onblur = () => box.classList.remove('keys');
     // a finger can start anywhere on the clip: sideways drags the edge, up and down still scrolls the page
     let hold = null, x0 = 0, y0 = 0, going = false; const to = e => { const r = box.getBoundingClientRect(); move((e.clientX - r.left) / r.width * 100); };
-    box.onpointerdown = e => { if (e.button) return; hold = e.pointerId; x0 = e.clientX; y0 = e.clientY; going = e.pointerType === 'mouse'; box.setPointerCapture(hold); if (e.pointerType === 'mouse') { e.preventDefault(); cut.focus({ preventScroll: true }); to(e); } };
+    box.onpointerdown = e => { if (e.button) return; box.classList.remove('keys'); hold = e.pointerId; x0 = e.clientX; y0 = e.clientY; going = e.pointerType === 'mouse'; box.setPointerCapture(hold); if (e.pointerType === 'mouse') { e.preventDefault(); cut.focus({ preventScroll: true }); to(e); } };
     box.onpointermove = e => { if (e.pointerId !== hold) return; const dx = Math.abs(e.clientX - x0); if (!going && dx > 5 && dx > Math.abs(e.clientY - y0)) going = true; if (going) to(e); };
     box.onpointerup = e => { if (e.pointerId === hold && (going || Math.hypot(e.clientX - x0, e.clientY - y0) < 8)) to(e); hold = null; }; box.onpointercancel = () => { hold = null; };
     new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) { if (calm) { v.preload = 'auto'; v.load(); } else QUIET.play(v); loop(); } else QUIET.stop(v); }).observe(box);
@@ -214,66 +148,35 @@
   };
   all('.how li').forEach(l => l.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true">${art[l.dataset.i]}</svg>`));
 
-  // The services lists look like the edit itself: every task is a track. t is a real frame from that video, b a plain clip, c a caption,
-  // g a graphic, h the grade, w the sound. Each clip is [from, to, kind] in percent.
+  // The services lists look like the edit itself: every task is a track, and every clip shows what it is. Frames are real ones from that
+  // video, always at their own proportions (a clip is filled with whole frames and cut off, like in an editing program). The words are said
+  // or shown in the video. A clip is [from, to, kind, content] in percent; to = 0 means as wide as its words.
   {
-    const run = (n, kind, from = 0, to = 100, seed = 7) => { let r = seed; const w = Array.from({ length: n }, () => .5 + (r = r * 16807 % 2147483647) / 2147483647), all = w.reduce((a, b) => a + b, 0); let x = from; return w.map(v => [x, x += v / all * (to - from), kind]); };
-    const lanes = {
-      story: [[0, 16, 'b'], [16, 47, 'b2'], [47, 78, 'b'], [78, 100, 'b2']], cuts: run(8, 't', 0, 100, 21), motion: [[13, 31, 'g'], [44, 72, 'g'], [84, 96, 'g']], cc: run(15, 'c', 0, 100, 5),
-      colour: [[0, 100, 'h']], sound: [[0, 100, 'w']], hook: [[0, 17, 'g']], offer: [[52, 83, 'b2']], broll: [[18, 33, 't'], [36, 50, 't'], [58, 70, 't'], [73, 82, 't']],
-      music: [[0, 100, 'w']], cta: [[84, 100, 'g']], phone: run(5, 'b', 0, 100, 11)
-    };
-    const wave = (() => { let r = 99, d = ''; for (let i = 0; i < 90; i++) { r = r * 16807 % 2147483647; const h = 2 + (r / 2147483647) * 9 * (.35 + .65 * Math.abs(Math.sin(i / 7) * Math.cos(i / 19))); d += `M${i * 3 + 1.5} ${12 - h}v${2 * h}`; } return `<svg viewBox="0 0 270 24" preserveAspectRatio="none"><path d="${d}"/></svg>`; })();
+    const strips = ['img/strip-yt.webp', 'img/strip-vsl.webp', 'img/strip-ad.webp'].map(u => `url("${new URL(u, document.baseURI)}")`);
+    const cuts = [21, 7, 5, 16, 6, 11, 4, 17, 13], full = [[0, 100]];
+    const hook = t => [[0, 0, 'line', `<svg viewBox="0 0 16 16"><path d="M9 1L3 9h4l-1 6 6-8H8z"/></svg>${t}`]], cc = w => w.map(t => [0, 0, 'cc', t]);
+    const pace = () => { let x = 0; return cuts.map((w, i) => [x, x += w, 't', i % 8]); }, reel = l => l.map(([a, b, n]) => [a, b, 'film', n]);
+    const speech = (() => { let q = 99, d = ''; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 100; i++) { const word = Math.sin(i / 3.1) + Math.sin(i / 7.3 + 1) > -.55, h = word ? 2.5 + rnd() * 8 : .7; d += `M${i * 3 + 1.5} ${12 - h}v${2 * h}`; } return `<svg class="speech" viewBox="0 0 300 24" preserveAspectRatio="none"><path d="${d}"/></svg>`; })();
+    const song = (() => { const up = []; for (let i = 0; i <= 150; i++) { const beat = i % 10 / 10, build = .38 + .62 * Math.min(1, i / 95); up.push([i * 2, (1.4 + 9.2 * Math.exp(-beat * 3.2) * build * (i % 40 < 10 ? 1 : .74)).toFixed(1)]); } return `<b class="tune"><svg viewBox="0 0 16 16"><path d="M6 2.600l7-1.400v9.300a2.200 2.200 0 11-1.500-2.100V4.700L7.500 5.500v6.900A2.200 2.200 0 116 10.300z"/></svg></b><svg class="song" viewBox="0 0 300 24" preserveAspectRatio="none"><path d="M${up.map(([x, h]) => `${x} ${12 - h}`).join('L')}L${up.reverse().map(([x, h]) => `${x} ${12 + +h}`).join('L')}z"/></svg>`; })();
+    const lanes = [
+      { story: [[0, 19, 'part', 'Hook'], [19, 47, 'part', 'Problem'], [47, 77, 'part', 'Numbers'], [77, 100, 'part', 'Payoff']], cuts: pace(),
+        motion: [[3, 0, 'card', '0% <em>→</em> <strong>5%</strong>'], [39, 0, 'card', '<u style="height:35%"></u><u style="height:55%"></u><u style="height:75%"></u><u class="hot" style="height:100%"></u>'], [60, 0, 'card', '<svg viewBox="0 0 16 16"><path d="M3 8.500l3.200 3.200L13 4.800"/></svg>To qualify']],
+        cc: cc(['This is', 'what it', 'used to', 'take']), colour: [[0, 38, 'flat', 0], [38, 100, 't', 0]], sound: [[0, 100, 'w', speech]] },
+      { hook: hook('If you’re doing 7 figures'), cuts: pace(), offer: [[24, 0, 'line soft', '<svg viewBox="0 0 16 16"><path d="M8 1.500h6.500V8L8 14.500 1.500 8z"/></svg>Save you a lot of money']], broll: reel([[8, 36, 1], [41, 62, 2], [67, 95, 5]]), music: [[0, 100, 'w', song]],
+        cta: [[56, 0, 'press', 'Book a call<svg viewBox="0 0 16 16"><path d="M3 1.500l10 6-4.500 1.200L6.200 13z"/></svg>']] },
+      { hook: hook('Over a thousand ads of myself'), phone: [[0, 24, 'crop', 0], [25, 49, 'crop', 3], [50, 74, 'crop', 4], [75, 99, 'crop', 7]], cc: cc(['If you', 'own a', 'business', 'that does']), cuts: pace(), broll: reel([[5, 30, 4], [36, 61, 6], [69, 94, 5]]), sound: [[0, 100, 'w', speech]] }
+    ];
+    const frames = (n, count, step) => Array.from({ length: count }, (_, i) => `<b style="--f:${(n + i * step) % 8}"></b>`).join('');
     all('.kit').forEach((kit, k) => {
-      kit.style.setProperty('--strip', `url("${new URL(['img/strip-yt.webp', 'img/strip-vsl.webp', 'img/strip-ad.webp'][k], document.baseURI)}")`); let f = 0;
-      kit.querySelectorAll('li').forEach(li => li.insertAdjacentHTML('beforeend', `<span class="lane" aria-hidden="true">${lanes[li.dataset.i].map(([a, b, t]) => `<i class="${t}" style="left:${a.toFixed(2)}%;width:${(b - a).toFixed(2)}%${t === 't' ? `;--f:${f++ % 8}` : ''}">${t === 'w' ? wave : ''}</i>`).join('')}</span>`));
+      kit.style.setProperty('--strip', strips[k]); kit.style.setProperty('--wide', strips[1]);
+      kit.querySelectorAll('li').forEach(li => {
+        const id = li.dataset.i, clips = lanes[k][id];
+        li.insertAdjacentHTML('beforeend', `<span class="lane ${id}" aria-hidden="true">${clips.map(([a, b, t, c]) => `<i class="${t}" style="${t === 'cc' ? '' : `left:${a}%;`}${b ? `width:${b - a}%` : ''}">${t === 't' || t === 'flat' ? frames(c, id === 'colour' ? 9 : 4, 0) : t === 'film' ? frames(c, 8, 0) : t === 'crop' ? frames(c, 1, 0) : c}</i>`).join('')}</span>`);
+      });
       kit.insertAdjacentHTML('beforeend', '<li class="now" aria-hidden="true"><i></i></li>');
     });
-  }
-
-  // On phones the bar gathers into a small pill on the way down and relaxes open on the way up. The scroll moves a target q (0 open,
-  // 1 closed) and two springs without bounce chase it: P is the bar, C is what sits on it. Closing, the content leads; opening, the
-  // bar does. A change of direction only changes the target, place and speed carry on. Transform and opacity only.
-  {
-    const root = document.documentElement, bar = $('#nav .bar'), left = $('#nav .plate.a'), right = $('#nav .plate.b'), mid = $('#nav .plate.m'), logo = $('#nav .brand'), word = $('#nav .brand span'), mark = $('#nav .brand i'), button = $('#nav .btn');
-    const phone = matchMedia('(max-width:860px)'), still = matchMedia('(prefers-reduced-motion:reduce)'), P = { x: 0, v: 0 }, C = { x: 0, v: 0 };
-    let q = 0, dir = 1, rev = 0, raf = 0, last = 0, idle = 0, shift = 0, wide = 0;
-    const sat = t => Math.min(1, Math.max(0, t));
-    const step = (s, to, response, dt) => { const w = 2 * Math.PI / response, d = s.x - to, k = s.v + w * d, e = Math.exp(-w * dt); s.x = to + (d + k * dt) * e; s.v = (s.v - w * k * dt) * e; };
-    const render = (p, c) => {
-      const f = sat(c / .45);
-      left.style.transform = `translate3d(${-shift * (1 - p)}px,0,0)`; right.style.transform = `translate3d(${shift * (1 - p)}px,0,0)`;
-      bar.style.transform = `scale(${1 - p / 13})`; logo.style.transform = `translate3d(${shift * c}px,0,0)`; button.style.transform = `translate3d(${-shift * sat((c - .08) / .92)}px,0,0)`;
-      word.style.opacity = 1 - f; word.style.transform = `translate3d(${-6 * f}px,0,0)`;
-    };
-    const frame = now => {
-      const dt = Math.max(0, Math.min((now - last) / 1000, 1 / 30)), closing = dir > 0; last = now;
-      step(P, q, closing ? .34 : .26, dt); step(C, q, closing ? .26 : .34, dt);
-      const rest = [P, C].every(s => Math.abs(s.x - q) < .0005 && Math.abs(s.v) < .005);
-      if (rest) { P.x = C.x = q; P.v = C.v = 0; }
-      render(Math.min(P.x, C.x), C.x); raf = rest ? 0 : requestAnimationFrame(frame);
-    };
-    const wake = () => { if (!raf && phone.matches && !still.matches) { last = performance.now(); raf = requestAnimationFrame(frame); } };
-    const settle = () => { q = dir > 0 ? (q > .35 ? 1 : 0) : (q < .65 ? 0 : 1); rev = 0; wake(); };
-    // measured once per width and when the font is in, never while it moves
-    const measure = () => {
-      if (!phone.matches) { cancelAnimationFrame(raf); raf = q = P.x = P.v = C.x = C.v = 0; [bar, left, right, mid, logo, word, button].forEach(m => m.removeAttribute('style')); return; }
-      const w = bar.offsetWidth, h = bar.offsetHeight, css = getComputedStyle(bar), closed = Math.max(w * .5 + h * .25, parseFloat(css.paddingLeft) + mark.offsetWidth + 14 + button.offsetWidth + parseFloat(css.paddingRight));
-      shift = (w - closed) / 2; left.style.width = right.style.width = closed + 'px'; mid.style.width = closed - h + 'px'; left.style.left = right.style.left = shift + 'px'; mid.style.left = shift + h / 2 + 'px'; render(Math.min(P.x, C.x), C.x);
-    };
-    measure(); wide = innerWidth; document.fonts?.ready.then(measure); addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; measure(); } });
-    const pos = () => Math.max(0, Math.min(root.scrollHeight - innerHeight, scrollY)); let lastY = pos();
-    addEventListener('scroll', () => {
-      if (!phone.matches) return;
-      const y = pos(), d = y - lastY; lastY = y; clearTimeout(idle);
-      if (y < 24) { q = 0; dir = -1; rev = 0; wake(); return; }
-      idle = setTimeout(settle, 120); if (!d) return;
-      const s = Math.sign(d); let go = Math.abs(d);
-      if (s !== dir) { rev += go; go = rev - 8; if (go > 0) { dir = s; rev = 0; } } else { const u = Math.min(go, rev); rev -= u; go -= u; }
-      if (go > 0) q = sat(q + s * go / (dir > 0 ? 90 : 60));
-      wake();
-    }, { passive: true });
-    nav.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { q = 0; dir = -1; wake(); } });
+    // the playheads only run while their panel is on screen, a running animation costs work on every frame wherever it is
+    const go = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('plays', e.isIntersecting))); all('.kit').forEach(k => go.observe(k));
   }
 
   // The tab bar on phones scales away to nothing just before the calendar comes in, and grows back over the same 180px on the way up.
@@ -320,3 +223,12 @@
     document.querySelectorAll('a[href="#book"]').forEach(a => ['pointerenter', 'pointerdown', 'focus', 'click'].forEach(n => a.addEventListener(n, load, { passive: true })));
   }
 }
+
+// Chrome prepares each drawing effect the first time it paints it, which cost up to 400 ms in the middle of a scroll at "What we edit".
+// So a copy nobody can see is painted once right after loading, while the page still stands still.
+if (window.chrome) addEventListener('load', () => setTimeout(() => {
+  const box = document.createElement('div'); box.setAttribute('aria-hidden', 'true'); box.inert = true;
+  box.style.cssText = 'position:fixed;inset:0;overflow:hidden;opacity:.004;pointer-events:none;will-change:transform;z-index:0';
+  document.querySelectorAll('.svc').forEach(a => { const c = a.cloneNode(true); c.querySelectorAll('video,iframe').forEach(v => v.remove()); c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); c.style.cssText = 'position:absolute;top:0;left:0;width:100%;margin:0;padding:20px'; box.append(c); });
+  document.body.append(box); setTimeout(() => box.remove(), 900);
+}, 500), { once: true });
