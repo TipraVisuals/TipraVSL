@@ -223,7 +223,9 @@
   const day = tone('--paper'), night = tone('--ink');
   // The showcase plays by itself in two parts, the scroll only says which part is due: first the timeline with the
   // stacked lines, then the wall that turns from raw into finished. One or two scrolls take you through all of it.
-  let speed = 0, drift = 0;
+  // It only ever plays forward. While the page flies past (a tap on a tab, a hard flick) it holds still, scrolling up leaves it as it
+  // is, and it resets where nobody sees it: to the start once it is below the screen, to the finished video once it is above.
+  let speed = 0, drift = 0, rush = 0, wasTop = null;
   const target = () => {
     const top = story.getBoundingClientRect().top, f = top / (screenEl.clientHeight - story.offsetHeight);
     return top > innerHeight * .4 ? 0 : f < .42 ? .5 + .03 * clamp(f / .42) : .9;
@@ -237,9 +239,11 @@
     slow = clamp(slow + (dt > .036 ? 1 : -.5), 0, 60); if (slow === 60 && quality > .6) { quality *= .8; slow = 0; R.setPixelRatio(ratio()); }
     const box = contact.getBoundingClientRect(), sBox = story.getBoundingClientRect();
     const inStory = sBox.bottom > 0 && (sBox.top < innerHeight || open.getBoundingClientRect().bottom > 0), inEnd = box.top < innerHeight;
-    if (!inStory && !inEnd) { if (playing) { QUIET.stop(video); playing = false; } p = target(); speed = 0; slow = 0; return; }
-    const t = target(); if (p < 0 || calm) p = t; const before = p, most = t < p ? .55 : t > .8 && p < .5 ? .36 : .175;
-    speed += (clamp((t - p) * 5, -.55, most) - speed) * (1 - Math.exp(-dt * 6)); p = clamp(p + speed * dt);
+    if (sBox.bottom <= 0 || sBox.top >= innerHeight) { const rest = sBox.top > 0 ? 0 : .9; speed = 0; if (p !== rest) { p = rest; window.stageProgress && window.stageProgress(p, false); } }
+    rush += ((wasTop === null || !dt ? 0 : Math.abs(sBox.top - wasTop) / innerHeight / dt) - rush) * (1 - Math.exp(-dt * 14)); wasTop = sBox.top;
+    if (!inStory && !inEnd) { if (playing) { QUIET.stop(video); playing = false; } slow = 0; return; }
+    const due = target(); if (p < 0) p = due; const t = rush > 2 && !calm ? p : Math.max(p, due); if (calm) p = t; const before = p, most = t > .8 && p < .5 ? .36 : .175;
+    speed += (clamp((t - p) * 5, 0, most) - speed) * (1 - Math.exp(-dt * 6)); p = clamp(p + speed * dt);
     drift = p > .3 && p < .7 ? drift + dt * .5 : p < .05 ? 0 : drift;
     clock += dt * (calm ? 0 : 1) + Math.abs(p - before) * (p < .3 ? 90 : 0);
     const eT = inStory ? 0 : seg(H - box.top, H * .02, H * .46); end += (eT - end) * (1 - Math.exp(-dt * 5)); if (inStory) end = 0;
