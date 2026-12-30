@@ -236,8 +236,8 @@ html:has(.works){background:var(--ink)}.works{background:var(--ink);min-height:1
 @media(min-width:861px){.hero{gap:clamp(12px,2.2svh,24px)}.under{width:auto;flex-direction:column;justify-content:center;gap:clamp(12px,2svh,20px);padding:0;background:none;border-radius:0;text-align:center}.under p{flex:none;max-width:none;font-weight:400;font-size:clamp(18px,1.9svh,21px)}.under p span+span{margin-top:.15em;font-weight:600}.under .acts{justify-content:center}.under .ghost{background:#fff}}
 /* the two voice notes are black on every size, "it adds depth" (Tipra, 30 Dec 2026) */
 #clients .note-v{background:var(--ink);color:#fff}#clients .note-v .who,#clients .note-v .who .num{color:#b4b4b9}#clients .note-v .who p b:not(.num b){color:#fff}.note-v .tape time{color:#b4b4b9}.note-v .tape button{background:#fff}.note-v .tape button svg{fill:var(--ink)}
-/* wide laptops: same three columns as the row above. The two short ones share the middle, so no card is mostly empty */
-@media(min-width:1181px){.note-v{grid-column:1/5;grid-row:3/5}.note-v:nth-child(2){grid-column:9/13}.quotes li:nth-child(4),.quotes li:nth-child(5){grid-column:5/9;grid-row:3;gap:14px;padding-block:clamp(16px,1.35vw,20px)}.quotes li:nth-child(5){grid-row:4}
+/* wide laptops: same three columns as the row above. The two voice notes stand side by side, the two short ones share the right (Tipra, 31 Dec 2026) */
+@media(min-width:1181px){.note-v{grid-column:1/5;grid-row:3/5}.note-v:nth-child(2){grid-column:5/9}.quotes li:nth-child(4),.quotes li:nth-child(5){grid-column:9/13;grid-row:3;gap:14px;padding-block:clamp(16px,1.35vw,20px)}.quotes li:nth-child(5){grid-row:4}
   .note-v blockquote{font-size:clamp(21px,1.75vw,28px);line-height:1.16;letter-spacing:-.03em}}
 /* homepage work: one long video and three shorts, all the same height (16:9 is 3.16 times as wide as 9:16) */
 .reel.four{grid-template-columns:3.1605fr repeat(3,minmax(0,1fr));gap:20px}.four .tube{box-shadow:none}
@@ -268,3 +268,5 @@ html:has(.works){background:var(--ink)}.works{background:var(--ink);min-height:1
 @media(max-width:350px){.svc.short .compare>span:first-of-type{display:none}}
 /* ads: the still picture lies under the clip, the clip appears once it has a frame. No dark flash while scrolling (31 Dec 2026) */
 .reel div:has(>img){isolation:isolate}.reel div>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.reel div>img~video{position:relative;opacity:0}.reel div>img~video.up{opacity:1;transition:opacity .18s linear}.reel div>img~.vp video{opacity:1}
+/* laptop: the timeline only touches the edge of the vertical video, "this is covering too much of the short form" (Tipra, 31 Dec 2026). The gap of .svc plus 20px */
+@media(min-width:861px){.svc.short .kit{margin-left:calc(-20px - clamp(28px,4vw,64px))}}
