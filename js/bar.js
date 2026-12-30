@@ -5,7 +5,7 @@
   // 1 closed) and two springs without bounce chase it: P is the bar, C is what sits on it. Closing, the content leads; opening, the
   // bar does. A change of direction only changes the target, place and speed carry on. Transform and opacity only.
   {
-    const root = document.documentElement, bar = $('#nav .bar'), left = $('#nav .plate.a'), right = $('#nav .plate.b'), mid = $('#nav .plate.m'), logo = $('#nav .brand'), word = $('#nav .brand span'), mark = $('#nav .brand i'), button = $('#nav .btn');
+    const root = document.documentElement, bar = $('#nav .bar'), left = $('#nav .plate.a'), right = $('#nav .plate.b'), mid = $('#nav .plate.m'), logo = $('#nav .brand'), word = $('#nav nav'), mark = $('#nav .brand i'), button = $('#nav .btn');
     const phone = matchMedia('(max-width:860px)'), still = matchMedia('(prefers-reduced-motion:reduce)'), P = { x: 0, v: 0 }, C = { x: 0, v: 0 };
     let q = 0, dir = 1, rev = 0, raf = 0, last = 0, idle = 0, shift = 0, wide = 0;
     const sat = t => Math.min(1, Math.max(0, t));
@@ -14,7 +14,7 @@
       const f = sat(c / .45);
       left.style.transform = `translate3d(${-shift * (1 - p)}px,0,0)`; right.style.transform = `translate3d(${shift * (1 - p)}px,0,0)`;
       bar.style.transform = `scale(${1 - p / 13})`; logo.style.transform = `translate3d(${shift * c}px,0,0)`; button.style.transform = `translate3d(${-shift * sat((c - .08) / .92)}px,0,0)`;
-      word.style.opacity = 1 - f; word.style.transform = `translate3d(${-6 * f}px,0,0)`;
+      word.style.opacity = 1 - f; word.style.transform = `scale(${1 - .06 * f})`; word.style.visibility = f > .98 ? 'hidden' : ''; word.style.pointerEvents = f > .4 ? 'none' : '';
     };
     const frame = now => {
       const dt = Math.max(0, Math.min((now - last) / 1000, 1 / 30)), closing = dir > 0; last = now;

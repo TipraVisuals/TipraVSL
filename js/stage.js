@@ -171,7 +171,7 @@
         vec2 s=(vUv-.5)*vSize; float r=.07*vRound;
         vec2 e=abs(s)-vSize*.5+r; float sd=length(max(e,0.))+min(max(e.x,e.y),0.)-r;
         float al=1., inRed=vRed; if(r>.004) al=1.-smoothstep(-fwidth(sd),fwidth(sd)*.2,sd);
-        if(vMark.z>.0){ vec2 o=texture2D(outline,vMark.xy*.5+.5).rg; float m=max(o.r,o.g); inRed=mix(vRed,step(o.r,o.g),vMark.z); al*=mix(1.,smoothstep(.5-fwidth(m)*.7,.5+fwidth(m)*.7,m),vMark.z); }
+        if(vMark.z>.0){ vec2 o=texture2D(outline,vMark.xy*.5+.5).rg; float m=max(o.r,o.g); inRed=mix(vRed,step(o.r+.02,o.g),vMark.z); al*=mix(1.,smoothstep(.5-fwidth(m)*.7,.5+fwidth(m)*.7,m),vMark.z); }
         if(al<.02) discard;
         vec2 u=vUv; bool back=!gl_FrontFacing; if(back) u.x=1.-u.x;
         vec2 g=vec2(12.,22.), i=mix(vec2(.006),vec2(.994),u);
@@ -203,15 +203,21 @@
   const s = new THREE.Shape(); s.moveTo(-.13, .2); s.lineTo(.13, .2); s.lineTo(.13, .04); s.lineTo(0, -.12); s.lineTo(-.13, .04); const tip = new THREE.Mesh(new THREE.ShapeGeometry(s), red);
   head.add(line, tip); scene.add(head);
 
-  let tick = 0, beat = 16, best = 16, drew = false, moving = false, skip = 0, p = -1, end = 0, endV = 0, atEnd = false, slow = 0, quality = 1, clock = 0, last = 0, playing = false, usesFilm = false;
-  const screenEl = story.querySelector('.screen'); let vis = 1, W = 0, H = 0, fullW = 0, fullH = 0;
+  let tick = 0, beat = 16, best = 16, drew = false, moving = false, skip = 0, p = -1, end = 0, endV = 0, atEnd = false, slow = 0, quality = 1, cuts = 0, beatWas = 0, capped = false, stuck = 0, clock = 0, last = 0, playing = false, usesFilm = false;
+  const screenEl = story.querySelector('.screen');
+  // phones in low power mode refuse videos that start by themselves: then a play button lies on the finished video
+  const start = document.createElement('button'); start.type = 'button'; start.className = 'start'; start.setAttribute('aria-label', 'Play the finished video'); start.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500l14 8.500-14 8.500z"/></svg>';
+  start.onclick = () => QUIET.play(video); screenEl.append(start);
+  let vis = 1, W = 0, H = 0, fullW = 0, fullH = 0;
   const place = (m, x, y, z, rx, ry, rz, k) => m.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(k, k, k));
   // never more than 3 million pixels: a wide screen on the small graphics chip of a laptop (Tipra's: 3440 wide, AMD 610M, 12 ms a picture) can't draw more in time
   const ratio = () => Math.min(devicePixelRatio || 1, W < 800 ? 1.6 : 1.75, Math.sqrt(3e6 / (W * H || 1))) * quality;
+  // the logo at the end, once it has settled: every pixel the screen has (Tipra, 30 Dec 2026: "Why is it so compressed?"). It is drawn less often then, so it costs no more
+  let sharp = false; const crisp = () => sharp ? Math.min(Math.max(devicePixelRatio || 1, 1.5), 3, Math.sqrt((W < 800 ? 3.6e6 : 3e6) / (W * H || 1))) : ratio();
   function size() {
     // measure the canvas itself: on phones it is taller than the visible part while the address bar shows
     const w = canvas.clientWidth, h = canvas.clientHeight; vis = Math.min(1, screenEl.clientHeight / h) || 1; if (w === W && h === H) return;
-    W = w; H = h; R.setPixelRatio(ratio()); R.setSize(W, H, false);
+    W = w; H = h; R.setPixelRatio(crisp()); R.setSize(W, H, false);
     cam.aspect = W / H; cam.updateProjectionMatrix();
     const a = W / H; U.ring.value.set(clamp(5.2 * a, 3.3, 10), a < .8 ? 5.4 : 5.5, a < .8 ? 1.15 : 1.25, 0);
     fullH = 2 * Math.tan(25 * Math.PI / 180) * 10; fullW = fullH * a;
@@ -230,19 +236,38 @@
   // graphics, sound, finished video (hop). Never leave out the cutting, "That was the charm" (Tipra, 30 Dec 2026).
   // A tap on a link to a section flies past untouched.
   let speed = 0, drift = 0, rush = 0, wasTop = null, hop = false, hold = () => { }, jump = location.hash.length > 1 ? performance.now() + 2500 : 0, peak = 0;   // somebody who arrives at a section from another page isn't held either
+  // Phones: however often somebody swipes, the finished video has to come up first (Tipra, 30 Dec 2026: "it just skips the whole thing").
+  // iPhones give a page no say over a second swipe while the first one still rolls. So the section grows below the pinned screen for as
+  // long as the showcase runs, nobody can roll out of it, and nothing moves visibly. Once the finished video has played for a moment
+  // the end comes back, and as soon as the page rests the section takes its normal height again (tidy).
+  let longer = false, freed = false, baseH = 0, rollTop = 0, rolled = 0, downward = false;
+  const tidy = () => {
+    if (!longer) return; const r = story.getBoundingClientRect(), view = screenEl.clientHeight; story.style.height = ''; longer = freed = false;
+    const n = story.getBoundingClientRect();
+    if (r.bottom < view) scrollBy({ top: n.bottom - r.bottom, behavior: 'instant' });
+    else if (r.top < 0) scrollBy({ top: n.top + Math.min(-r.top, (baseH - view) * .6), behavior: 'instant' });
+    wasTop = null; rollTop = story.getBoundingClientRect().top;
+  };
+  const runway = now => {
+    if (!touch.matches || calm) return; const r = story.getBoundingClientRect(), view = screenEl.clientHeight;
+    if (Math.abs(r.top - rollTop) > .5) { downward = r.top < rollTop; rollTop = r.top; rolled = now; }
+    if (!longer) baseH = r.height;
+    if (!finger && now - rolled > 220) return tidy();
+    if (jump || !downward || r.bottom <= view) return;
+    const through = doneAt && now - doneAt > STAY && (rush < 1 || now - doneAt > 2600);
+    if (!through && !freed && r.top < innerHeight * 1.5 && r.bottom - view < view * 3) { longer = true; story.style.height = r.height + view * 3 + 'px'; }
+    else if (through && longer && !freed && r.top <= 0) { freed = true; story.style.height = -r.top + view * 1.4 + 'px'; }
+  };
   const target = () => {
-    const top = story.getBoundingClientRect().top, f = top / (screenEl.clientHeight - story.offsetHeight);
+    const top = story.getBoundingClientRect().top, f = top / (screenEl.clientHeight - (longer ? baseH : story.offsetHeight));
     return top > innerHeight * .4 ? 0 : f < .42 ? .5 + .03 * clamp(f / .42) : .9;
   };
-  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a[href^="#"]')) jump = performance.now(); }, true);
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a[href^="#"]')) { tidy(); jump = performance.now(); } }, true);
 
-  // On a phone the flick keeps rolling after the finger has left. While the section is pinned nothing on it moves with the page, so
-  // the rolling can be taken away there without a visible jolt. A finger on the glass always scrolls, and after the showcase it is free.
-  let finger = false, braked = 0; const root = document.documentElement, touch = matchMedia('(pointer:coarse)');
+  let finger = false, braked = 0; const touch = matchMedia('(pointer:coarse)'); if (touch.matches) document.documentElement.style.overflowAnchor = 'none';
   ['touchstart', 'touchend', 'touchcancel'].forEach(n => addEventListener(n, e => { finger = e.touches.length > 0; }, { passive: true }));
   const brake = now => {
-    if (finger || now - braked < 90) return; braked = now;
-    if (touch.matches) { root.style.overflowY = 'hidden'; setTimeout(() => { root.style.overflowY = ''; }, 50); }
+    if (touch.matches || now - braked < 90) return; braked = now;
     scrollTo({ top: scrollY, behavior: 'instant' });
   };
 
@@ -293,14 +318,15 @@
 
   function frame(now) {
     requestAnimationFrame(frame);
+    // An iPhone in low power mode draws 30 a second however small the picture is: two smaller tries without a gain, then the sharp picture comes back for good.
     // a slow graphics chip gets a slightly smaller picture instead of a stutter. `beat` is the time between two screen refreshes now, `best` the shortest seen
     const gap = now - tick; tick = now;
-    if (gap > 0 && gap < 100 && loaded && now - loaded > 1500) { beat += (gap - beat) * .06; best = Math.min(best, beat); slow = clamp(slow + (drew && (beat > 21 || (best < 10 && beat > 12.5)) ? 1 : -.5), 0, 60); if (slow === 60 && quality > .6) { quality *= .82; slow = 0; R.setPixelRatio(ratio()); } }
+    if (gap > 0 && gap < 100 && loaded && now - loaded > 1500) { beat += (gap - beat) * .06; best = Math.min(best, beat); slow = clamp(slow + (drew && (beat > 21 || (best < 10 && beat > 12.5)) ? 1 : -.5), 0, 60); if (slow === 60 && !sharp && !capped && (quality > .6 || cuts === 2)) { if (cuts === 2 && beat > beatWas * .9) { quality = 1; capped = true; } else { if (!cuts) beatWas = beat; cuts++; if (quality > .6) quality *= .82; } slow = 0; R.setPixelRatio(crisp()); } }
     // screens with 120 to 240 pictures a second don't need all of them from here: about 80 while the clips only drift, about 120 while the showcase plays
     // the logo at the end: about 120 while it forms or follows the mouse, an even 60 while it rests
-    if (now - last < (hop || moving ? 6 : atEnd ? 13.2 : 10)) return;
+    if (now - last < (hop || moving ? 6 : atEnd ? (sharp ? 28 : 13.2) : 10)) return;
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; drew = false;
-    if (!loaded || document.hidden) return;
+    if (!loaded || document.hidden) return; runway(now);
     const box = contact.getBoundingClientRect(), sBox = story.getBoundingClientRect();
     lay(sBox, box); const inStory = sBox.bottom > 0 && (sBox.top < innerHeight || open.getBoundingClientRect().bottom > 0), inEnd = box.top < innerHeight;
     if (sBox.bottom <= 0 || sBox.top >= innerHeight) { const rest = sBox.top > 0 ? 0 : .9; speed = 0; hop = false; press = 0; doneAt = 0; hold(false); if (p !== rest) { p = rest; window.stageProgress && window.stageProgress(p, false); } }
@@ -320,7 +346,7 @@
     const eT = inStory ? 0 : seg(H - box.top, H * .02, H * .46); atEnd = !inStory && inEnd;
     // a spring without overshoot: the pieces pick up speed softly and land softly, also when the scrolling changes direction halfway
     for (let k = 0, h = dt / 4; k < 4; k++) { endV += ((eT - end) * 20 - endV * 8.94) * h; end = clamp(end + endV * h); } if (inStory) end = endV = 0;
-    const q = inStory ? p : 0;
+    const q = inStory ? p : 0, rest = atEnd && end > (sharp ? .97 : .998); if (rest !== sharp) { sharp = rest; slow = 0; R.setPixelRatio(crisp()); }
 
     moving = Math.abs(p - before) > 1e-5 || (end > .001 && end < .998) || (atEnd && Math.abs(mx - cx) + Math.abs(my - cy) > .004);
     // nothing on the move: every second frame is enough, which keeps phones cool and the scrolling smooth
@@ -332,7 +358,7 @@
     U.pan.value = 4 + seg(q, .06, .62) * 46 + drift;
     U.B.value = seg(q, .55, .69); U.F.value = seg(q, .72, .85); U.seam.value = ease(seg(q, .69, .715));
     U.E.value = end;
-    U.quiet.value = inStory ? (W <= 860 ? .72 : .45) * (1 - ease(seg(q, .02, .13))) : 0;   // the clips behind the headline stay pale, so the text and the video come first
+    U.quiet.value = inStory ? (W <= 860 ? .3 : .45) * (1 - ease(seg(q, .02, .13))) : 0;   // the clips behind the headline stay pale, so the text and the video come first
     const dark = ease(seg(q, .55, .66)); U.bg.value.copy(day).lerp(night, dark); R.setClearColor(U.bg.value);
     U.fog.value.set(tall ? 8 : 9, 19).lerp(new THREE.Vector2(16, 40), ease(seg(q, .08, .2)));
 
@@ -359,6 +385,7 @@
     const want = q > .5 && inStory;
     if (sBox.top < innerHeight && video.preload === 'none') { video.preload = 'auto'; video.load(); }
     if (want !== playing) { playing = want; want ? QUIET.play(video) : QUIET.stop(video); }
+    if (!want || !video.paused || q < .84) stuck = 0; else stuck ||= now; const ask = !!stuck && now - stuck > 600; if (ask) start.style.top = (.5 - y / fullH) * H + 'px'; start.classList.toggle('on', ask);
     if (!usesFilm && playing && video.readyState >= 3 && video.currentTime > .05) { usesFilm = true; U.film.value = film; }
     R.render(scene, cam); drew = true;
     window.stageProgress && window.stageProgress(p, inStory);

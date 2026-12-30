@@ -13,6 +13,22 @@
 
   $('#watch video')?.addEventListener('play', () => { const w = $('.whose'); if (w) w.style.visibility = 'hidden'; }, { once: true });
   all('video[controls]').forEach(v => PLAYER(v));
+  // reviews on phones: a tapped one opens to full width, one at a time, the button in its corner makes it small again
+  const light = matchMedia('(max-width:860px)'), phone = matchMedia('(max-width:599px)'), says = all('.say');
+  const resize = (say, open) => {
+    const box = say.querySelector('.vp'), top = say.getBoundingClientRect().top, was = says.map(x => x.offsetHeight);
+    says.forEach(x => { const b = x.querySelector('.vp'), v = b.querySelector('video'); if (x === say ? !open : b.classList.contains('began')) { v.pause(); b.classList.remove('began', 'runs', 'up'); } });
+    if (open) box.classList.add('began');
+    scrollBy({ top: say.getBoundingClientRect().top - top, behavior: 'instant' });   // the tapped card stays under the finger when one above it closes
+    const now = say.getBoundingClientRect().top, end = say.offsetHeight, from = was[says.indexOf(say)];
+    if (!calm && say.animate) say.animate([{ height: from + 'px' }, { height: end + 'px' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    if (now < 74 || (open && now + box.offsetHeight > innerHeight - 84)) scrollTo({ top: scrollY + now - 84, behavior: calm ? 'instant' : 'smooth' });
+  };
+  says.forEach(say => {
+    say.insertAdjacentHTML('beforeend', `<button class="small" type="button" aria-label="Make ${say.querySelector('.who b').textContent}’s video small again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4v6H4M14 20v-6h6M10 10L3.500 3.500M14 14l6.500 6.500"/></svg></button>`);
+    say.querySelector('.small').onclick = () => resize(say, false);
+  });
+  document.addEventListener('play', e => { const say = e.target.closest('.say'); if (say && phone.matches && !say.querySelector('.began')) resize(say, true); }, true);
 
   // Coming from work.html to a section: be there at once, and once more when everything has its height. Not after the visitor has moved.
   if (location.hash.length > 1 && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
@@ -59,27 +75,30 @@
     .map(([i, n, f, on, at]) => `<li><a href="https://www.${on.toLowerCase()}.com/${at}" target="_blank" rel="noopener" aria-label="${n}, ${f} on ${on}"><img src="img/${i}.jpg" alt=""><span>${n}<small>${f}<i> on ${on}</i></small></span></a></li>`).join('');
   new IntersectionObserver(([e]) => $('#faces').classList.toggle('still', !e.isIntersecting)).observe($('#open'));
 
-  // The four ads on the homepage. To swap one: take another name from the list in js/ads.js. All the work is on work.html.
-  const PICKS = ['ad-1000', 'k2o-routine', 'ad-141k', 'ad-harpos'];
+  // The homepage row: one long video, then three shorts. To swap a short: take another name from the list in js/ads.js. All the work is on work.html.
+  const PICKS = ['ad-1000', 'sf-teen', 'sf-price'];
   ADS.fill($('#reel'), PICKS.map(n => ADS.ads.find(a => a[0] === n)));
+  $('#reel').insertAdjacentHTML('afterbegin', `<figure class="long">${$('.svc .tube').outerHTML}<figcaption>Buying a business with $0 down<small>Ben Kelly, YouTube</small></figcaption></figure>`);
 
-  const tube = $('.tube'), untube = () => { tube.querySelector('iframe')?.remove(); };
+  const tubes = all('.tube'), untube = () => tubes.forEach(t => t.querySelector('iframe')?.remove());
   const inside = !/claudeusercontent\.com$/.test(location.hostname);   // the claude.ai preview blocks YouTube players, there a click opens YouTube
+  tubes.forEach(tube => {
   tube.onclick = e => { if (!inside || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); untube(); all('audio,video.own').forEach(o => o.pause()); const f = document.createElement('iframe'); f.title = 'Buying a business with $0 down'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.src = `https://www.youtube-nocookie.com/embed/${tube.dataset.yt}?autoplay=1&rel=0&playsinline=1`; tube.append(f); };
   // Ben's video plays by itself like the clips below it: its first 25 seconds, silent. A tap plays the full video from YouTube with sound.
   if (!calm) {
-    const clip = QUIET.make('media/ben-clip.mp4', tube); clip.onplaying = () => tube.classList.add('runs'); tube.prepend(clip);
-    new IntersectionObserver(([e]) => { if (e.isIntersecting && !tube.querySelector('iframe')) QUIET.play(clip); else QUIET.stop(clip); }, { threshold: .2 }).observe(tube);
-    new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { clip.preload = 'auto'; clip.load(); o.disconnect(); } }), { rootMargin: '700px 0px' }).observe(tube);
+    const clip = QUIET.make(light.matches ? 'media/ben-clip-s.mp4' : 'media/ben-clip.mp4', tube); clip.onplaying = () => tube.classList.add('runs'); tube.prepend(clip);
+    new IntersectionObserver(([e]) => { if (e.isIntersecting && !tube.querySelector('iframe')) QUIET.play(clip); else QUIET.stop(clip); }, light.matches ? { rootMargin: '600px 0px' } : { threshold: .2 }).observe(tube);   // iPhones load nothing before play, so phones start it one screen early
+    new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { clip.preload = 'auto'; clip.load(); o.disconnect(); } }), { rootMargin: light.matches ? '2600px 0px' : '700px 0px' }).observe(tube);
     tube.addEventListener('click', () => { if (inside) QUIET.stop(clip); });
   }
+  });
   document.addEventListener('play', e => { if (e.target.matches('audio,video.own')) untube(); }, true);
 
   // voice notes, real waveforms, silent until pressed
   const voices = [
     ['Jack Cole', 'jackcole-testimonial.mp3', '0:14', 'I have watched the videos you’ve created perhaps 1,100 times.', 'Coach for video editors', '486K', 'YouTube subscribers', 'jackcole', [0, 1, 1, 0, 0, 3, 19, 42, 44, 35, 23, 25, 39, 43, 42, 29, 16, 14, 43, 97, 99, 49, 32, 46, 54, 58, 60, 59, 66, 79, 71, 52, 57, 47, 25, 14, 13, 10, 19, 33, 33, 34, 47, 58, 50, 30, 23, 16, 6, 1, 0, 0, 0, 0, 0, 2, 11, 24, 27, 34, 42, 55, 82, 87, 62, 52, 54, 47, 44, 57, 85, 88, 62, 43, 22, 6, 1, 0, 0, 0, 0, 0, 0, 0, 1, 10, 30, 60, 87, 74, 38, 47, 94, 99, 75, 54, 43, 25, 26, 44, 45, 48, 43, 45, 67, 79, 63, 47, 41, 36, 23, 14, 17, 20, 30, 46, 52, 46, 40, 22, 11, 18, 41, 59, 46, 49, 67, 58, 50, 65, 75, 70, 45, 16, 3, 5, 34, 74, 73, 71, 84, 77, 66, 48, 41, 41, 44, 44, 43, 46, 39, 40, 54, 61, 70, 71, 76, 77, 66, 47, 21, 5, 1, 1, 1, 1, 1, 1, 2, 16, 42, 66, 94, 99, 89, 54, 44, 43, 32, 17, 8, 3, 1, 0, 1, 5, 8, 5, 1, 0, 1, 3, 14, 44, 79, 86, 74, 55, 55, 60, 62, 62, 58, 50, 39, 21, 10, 27, 51, 37, 18, 13, 10, 11, 15, 13, 8, 3, 1, 1]],
     ['Josh Lyons', 'josh.mp3', '0:12', 'It was just excellent, so thank you so much.', 'Sales coach', '151K', 'Instagram followers', 'joshlyons', [13, 23, 47, 67, 62, 70, 93, 87, 59, 43, 46, 43, 43, 55, 48, 52, 60, 71, 91, 99, 99, 87, 59, 47, 65, 64, 38, 32, 45, 46, 31, 25, 37, 55, 62, 70, 85, 79, 48, 19, 8, 5, 3, 3, 2, 3, 6, 10, 15, 34, 67, 71, 55, 42, 31, 33, 60, 68, 42, 23, 22, 27, 22, 12, 9, 13, 25, 33, 33, 30, 31, 41, 68, 89, 75, 65, 79, 80, 48, 31, 38, 41, 39, 27, 24, 34, 34, 48, 65, 70, 63, 40, 23, 21, 17, 9, 5, 5, 4, 3, 3, 9, 22, 33, 46, 75, 98, 97, 81, 61, 57, 80, 75, 45, 27, 41, 69, 86, 86, 84, 77, 55, 27, 11, 5, 4, 3, 2, 6, 13, 21, 45, 86, 99, 94, 82, 64, 57, 79, 88, 78, 69, 61, 50, 30, 24, 50, 83, 90, 73, 46, 32, 25, 13, 5, 3, 2, 1, 1, 1, 5, 27, 70, 96, 84, 58, 39, 33, 41, 50, 40, 48, 65, 50, 35, 31, 32, 25, 13, 7, 11, 28, 42, 41, 55, 57, 38, 26, 27, 42, 63, 63, 66, 55, 29, 18, 16, 10, 9, 17, 26, 25, 21, 26, 45, 57, 50, 38, 41, 40, 26, 22, 32, 35, 27, 16, 9, 6, 4, 3]]];
-  $('#notes').innerHTML = voices.map(([n, f, d, q, w, num, on, i, b]) => `<figure class="note-v"><blockquote>“${q}”</blockquote><div class="tape"><button aria-label="Play ${n}’s voice note, ${d}"><svg viewBox="0 0 20 20"><path d="M4 2l14 8-14 8z"/></svg></button><div class="wave" aria-hidden="true"><canvas></canvas></div><time>${d}</time></div><div class="who"><img src="img/${i}.jpg" alt="" loading="lazy"><p><b>${n}</b>${w}</p><p class="num"><b>${num}</b>${on.split(' ')[0]}</p></div><audio preload="none" src="media/${f}?v=14"></audio></figure>`).join('');
+  $('#notes').innerHTML = voices.map(([n, f, d, q, w, num, on, i, b]) => `<figure class="note-v"><blockquote>“${q}”</blockquote><div class="tape"><button aria-label="Play ${n}’s voice note, ${d}"><svg viewBox="0 0 20 20"><path d="M4 2l14 8-14 8z"/></svg></button><div class="wave" aria-hidden="true"><canvas></canvas></div><time>${d}</time></div><div class="who"><img src="img/${i}.jpg" alt="" loading="lazy"><p><b>${n}</b>${w}</p><p class="num"><b>${num}</b><i> on </i>${on.split(' ')[0]}</p></div><audio preload="none" src="media/${f}?v=14"></audio></figure>`).join('');
   all('.note-v').forEach((n, at) => {
     const a = n.querySelector('audio'), b = n.querySelector('button'), path = b.querySelector('path'), label = b.getAttribute('aria-label');
     b.onclick = () => a.paused ? (a.play().catch(() => { })) : a.pause();
@@ -88,7 +107,7 @@
     // the waveform: hairlines from the real recording, the colour glides through them, a click or drag jumps
     const box = n.querySelector('.wave'), cv = box.firstChild, g = cv.getContext('2d'), data = voices[at][8];
     let w = 0, h = 0, pos = 0, swell = 0, fade = 1, last = 0, busy = false, drag = false;
-    const mix = (k, al) => `rgba(${255},${Math.round(255 - 196 * k)},${Math.round(255 - 207 * k)},${(.3 + .7 * k) * al})`;
+    const mix = (k, al) => `rgba(255,${Math.round(255 - 196 * k)},${Math.round(255 - 207 * k)},${(.3 + .7 * k) * al})`;
     const paint = () => {
       const pitch = 4, count = Math.floor(w / pitch), head = pos * count; g.clearRect(0, 0, w, h); g.lineWidth = 1.25; g.lineCap = 'round';
       for (let i = 0; i < count; i++) {
@@ -179,37 +198,6 @@
     });
     // the playheads only run while their panel is on screen, a running animation costs work on every frame wherever it is
     const go = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('plays', e.isIntersecting))); all('.kit').forEach(k => go.observe(k));
-  }
-
-  // The tab bar on phones scales away to nothing just before the calendar comes in, and grows back over the same 180px on the way up.
-  // The scroll sets the target p (0 there, 1 gone), one spring without bounce follows it. Turning around never resets place or speed.
-  {
-    const tab = $('#nav nav'), words = all('#nav nav a'), book = $('#book'), phone = matchMedia('(max-width:860px)'), still = matchMedia('(prefers-reduced-motion:reduce)');
-    const sat = t => Math.min(1, Math.max(0, t)), W = 17.9; let x = 0, v = 0, to = 0, raf = 0, last = 0, idle = 0;
-    const paint = () => {
-      const e = x * x * (3 - 2 * x), off = x > .995, word = x ? 1 - sat(x / .45) : '';
-      tab.style.transform = x ? `translateY(${12 * e}px) scale(${1 - e})` : ''; tab.style.opacity = x > .7 ? 1 - sat((x - .7) / .3) : ''; words.forEach(a => { a.style.opacity = word; });
-      tab.style.pointerEvents = x > .3 ? 'none' : ''; tab.style.visibility = off ? 'hidden' : ''; tab.inert = off;
-    };
-    const frame = now => {
-      const dt = Math.max(0, Math.min((now - last) / 1000, 1 / 30)), d = x - to, k = v + W * d, e = Math.exp(-W * dt); last = now;
-      x = sat(to + (d + k * dt) * e); v = (v - W * k * dt) * e;
-      const rest = Math.abs(x - to) < .001 && Math.abs(v) < .01; if (rest) { x = to; v = 0; }
-      paint(); raf = rest ? 0 : requestAnimationFrame(frame);
-    };
-    const aim = t => {
-      if (t === to && t === x) return; to = t;
-      if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
-    };
-    const look = () => {
-      clearTimeout(idle);
-      if (!phone.matches) { if (x || to) { cancelAnimationFrame(raf); raf = x = v = to = 0; paint(); } return; }
-      const p = sat((200 - book.getBoundingClientRect().top + innerHeight) / 180);
-      if (still.matches) { const t = p > .5 ? 1 : 0; tab.style.transition = 'opacity .15s'; tab.style.opacity = t ? 0 : ''; tab.style.pointerEvents = t ? 'none' : ''; tab.inert = !!t; return; }
-      aim(p); if (p > 0 && p < 1) idle = setTimeout(() => aim(p < .5 ? 0 : 1), 120);
-    };
-    // Calendly arrives late and Safari's address bar comes and goes, so it looks again whenever a size changes
-    addEventListener('scroll', look, { passive: true }); addEventListener('resize', look); new ResizeObserver(look).observe(document.body); look();
   }
 
   // The calendar loads when somebody comes near it. If the page around the site blocks it, a button takes its place.
