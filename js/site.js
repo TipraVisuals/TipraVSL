@@ -207,8 +207,11 @@
     const fail = () => { if (!ok) box.classList.add('off'); };
     addEventListener('message', e => { if (e.origin === 'https://calendly.com' && e.data && String(e.data.event).startsWith('calendly.')) { ok = true; box.classList.remove('off'); box.classList.add('ready'); if (e.data.event === 'calendly.page_height') { const n = parseInt(e.data.payload.height); if (n > 300) box.style.height = Math.min(n, 1400) + 'px'; } } });
     addEventListener('securitypolicyviolation', e => { if (String(e.blockedURI).includes('calendly')) fail(); });
+    // Browsers hold back a frame that is still far below the screen, so Calendly only answers once the box can be seen. The clock runs from there,
+    // and a late answer still brings the calendar back (31 Dec 2026: it used to give up while the visitor was still reading further up).
+    let clock = 0; new IntersectionObserver(([e]) => { clearTimeout(clock); if (e.isIntersecting && !ok) clock = setTimeout(fail, 8000); }).observe(box);
     const load = () => { if (box.querySelector('iframe')) return;
-      const f = document.createElement('iframe'); f.title = 'Pick a time for your call'; f.src = `${url}?embed_type=Inline&embed_domain=${encodeURIComponent(location.hostname || 'tipravisuals.com')}&primary_color=ff3b30&text_color=0b0b0c`; f.addEventListener('load', () => setTimeout(fail, 4000)); box.append(f); setTimeout(fail, 9000);
+      const f = document.createElement('iframe'); f.title = 'Pick a time for your call'; f.src = `${url}?embed_type=Inline&embed_domain=${encodeURIComponent(location.hostname || 'tipravisuals.com')}&primary_color=ff3b30&text_color=0b0b0c`; box.append(f);
     };
     new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); load(); } }, { rootMargin: '3200px 0px' }).observe(box);
     document.querySelectorAll('a[href="#book"]').forEach(a => ['pointerenter', 'pointerdown', 'focus', 'click'].forEach(n => a.addEventListener(n, load, { passive: true })));
