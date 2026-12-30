@@ -270,6 +270,37 @@
     nav.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { q = 0; dir = -1; wake(); } });
   }
 
+  // The tab bar on phones scales away to nothing just before the calendar comes in, and grows back over the same 180px on the way up.
+  // The scroll sets the target p (0 there, 1 gone), one spring without bounce follows it. Turning around never resets place or speed.
+  {
+    const tab = $('#nav nav'), words = all('#nav nav a'), book = $('#book'), phone = matchMedia('(max-width:860px)'), still = matchMedia('(prefers-reduced-motion:reduce)');
+    const sat = t => Math.min(1, Math.max(0, t)), W = 17.9; let x = 0, v = 0, to = 0, raf = 0, last = 0, idle = 0;
+    const paint = () => {
+      const e = x * x * (3 - 2 * x), off = x > .995, word = x ? 1 - sat(x / .45) : '';
+      tab.style.transform = x ? `translateY(${12 * e}px) scale(${1 - e})` : ''; tab.style.opacity = x > .7 ? 1 - sat((x - .7) / .3) : ''; words.forEach(a => { a.style.opacity = word; });
+      tab.style.pointerEvents = x > .3 ? 'none' : ''; tab.style.visibility = off ? 'hidden' : ''; tab.inert = off;
+    };
+    const frame = now => {
+      const dt = Math.max(0, Math.min((now - last) / 1000, 1 / 30)), d = x - to, k = v + W * d, e = Math.exp(-W * dt); last = now;
+      x = sat(to + (d + k * dt) * e); v = (v - W * k * dt) * e;
+      const rest = Math.abs(x - to) < .001 && Math.abs(v) < .01; if (rest) { x = to; v = 0; }
+      paint(); raf = rest ? 0 : requestAnimationFrame(frame);
+    };
+    const aim = t => {
+      if (t === to && t === x) return; to = t;
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    };
+    const look = () => {
+      clearTimeout(idle);
+      if (!phone.matches) { if (x || to) { cancelAnimationFrame(raf); raf = x = v = to = 0; paint(); } return; }
+      const p = sat((200 - book.getBoundingClientRect().top + innerHeight) / 180);
+      if (still.matches) { const t = p > .5 ? 1 : 0; tab.style.transition = 'opacity .15s'; tab.style.opacity = t ? 0 : ''; tab.style.pointerEvents = t ? 'none' : ''; tab.inert = !!t; return; }
+      aim(p); if (p > 0 && p < 1) idle = setTimeout(() => aim(p < .5 ? 0 : 1), 120);
+    };
+    // Calendly arrives late and Safari's address bar comes and goes, so it looks again whenever a size changes
+    addEventListener('scroll', look, { passive: true }); addEventListener('resize', look); new ResizeObserver(look).observe(document.body); look();
+  }
+
   // The calendar loads when somebody comes near it. If the page around the site blocks it, a button takes its place.
   {
     const box = $('#book'), url = box.dataset.url; let ok = false;
