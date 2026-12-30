@@ -10,7 +10,6 @@ window.ADS = (() => {
     ['sf-price', 'Hormozi is wrong about one thing', 'The Price Group', R],
     ['sf-teen', 'Therapy doesn’t work for teens', R],
     ['sf-star', 'One automation for more 5 star reviews', R],
-    ['sf-income', '$3,000 in a month from brand deals', R],
     ['ad-fatigue', 'Your ads are fatiguing', F],
     ['hos-runs', 'What my agency runs on', H],
     ['ad-q1', 'Before you spend your Q1 budget', F],
