@@ -99,7 +99,7 @@
     A: { value: new THREE.Vector3() }, B: { value: 0 }, F: { value: 0 }, E: { value: 0 }, gap: { value: 1 }, pan: { value: 0 }, seam: { value: 0 },
     M1: { value: new THREE.Matrix4() }, M2: { value: new THREE.Matrix4() }, M3: { value: new THREE.Matrix4() },
     ring: { value: new THREE.Vector4() }, grid: { value: new THREE.Vector4(C, Q, 1, 1) }, dotS: { value: markPts.step }, aw: { value: audioW }, fog: { value: new THREE.Vector2(9, 19) },
-    split: { value: tall ? 1 : 0 }, accent: { value: tone('--red') }, outline: { value: outline }
+    split: { value: tall ? 1 : 0 }, accent: { value: tone('--red') }, outline: { value: outline }, quiet: { value: 0 }
   };
   const mat = new THREE.ShaderMaterial({
     uniforms: U, side: THREE.DoubleSide, alphaToCoverage: true,
@@ -165,7 +165,7 @@
         vZ = mix(vZ,0.,max(max(t1*.0,t2),t3));
       }`,
     fragmentShader: `
-      uniform sampler2D atlas, film, wave; uniform vec3 bg; uniform vec4 grid; uniform vec2 fog; uniform float split; uniform vec3 accent;
+      uniform sampler2D atlas, film, wave; uniform vec3 bg; uniform vec4 grid; uniform vec2 fog; uniform float split, quiet; uniform vec3 accent;
       varying vec2 vUv, vCell, vWall, vSize; varying float vAudio, vPic, vFlip, vZ, vLight, vRound, vWave, vRed; varying vec3 vMark; uniform sampler2D outline;
       void main(){
         vec2 s=(vUv-.5)*vSize; float r=.07*vRound;
@@ -189,7 +189,7 @@
           col=mix(col,v,smoothstep(.35,.7,vPic));
         }
         col=mix(col,accent,inRed); col*=vLight;
-        float f=smoothstep(fog.x,fog.y,vZ); col=mix(col,bg,f);
+        float f=smoothstep(fog.x,fog.y,vZ); col=mix(col,bg,f); col=mix(col,bg,quiet);
         gl_FragColor=vec4(col,al);
       }`
   });
@@ -260,6 +260,7 @@
     U.pan.value = 4 + seg(q, .06, .62) * 46 + drift;
     U.B.value = seg(q, .55, .69); U.F.value = seg(q, .72, .85); U.seam.value = ease(seg(q, .69, .715));
     U.E.value = end;
+    U.quiet.value = inStory ? (W <= 860 ? .72 : .45) * (1 - ease(seg(q, .02, .13))) : 0;   // the clips behind the headline stay pale, so the text and the video come first
     const dark = ease(seg(q, .55, .66)); U.bg.value.copy(day).lerp(night, dark); R.setClearColor(U.bg.value);
     U.fog.value.set(tall ? 8 : 9, 19).lerp(new THREE.Vector2(16, 40), ease(seg(q, .08, .2)));
 

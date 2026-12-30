@@ -5,10 +5,11 @@
   // The first thing on the page. Until Tipra's own VSL is recorded it is Sam's, with a label that says so.
   // For the own one: put the file in media/, its still in img/, fill in both names, empty the label, and give Sam's VSL back its place at the top of Selected work.
   // Outreach messages can link to tipravisuals.com/#watch
-  const VSL = { src: 'media/founders-vsl.mp4?v=14', poster: 'img/founders-vsl.webp', label: 'Client work: sales letter for Founders Ads', name: 'The Founders Ads video sales letter, 4 minutes 16 seconds' };
+  const VSL = { src: 'media/founders-vsl.mp4?v=14', poster: 'img/founders-vsl.webp', label: 'Sales letter we made for Founders Ads', name: 'The Founders Ads video sales letter, 4 minutes 16 seconds' };
   $('#watch').innerHTML = VSL.src
-    ? `<video controls playsinline preload="none" poster="${VSL.poster}" src="${VSL.src}" aria-label="${VSL.name}"></video>${VSL.label ? `<p class="whose">${VSL.label}</p>` : ''}`
+    ? `<video controls playsinline preload="none" poster="${VSL.poster}" src="${VSL.src}" aria-label="${VSL.name}"></video>`
     : '<div class="soon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg><p>Your VSL goes here</p></div>';
+  if (VSL.src && VSL.label) $('#watch').insertAdjacentHTML('afterend', `<p class="whose">${VSL.label}</p>`);
 
   $('#watch video')?.addEventListener('play', () => $('.whose')?.remove(), { once: true });
 
