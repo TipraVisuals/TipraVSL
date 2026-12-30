@@ -54,11 +54,11 @@
   let due = 0; addEventListener('scroll', () => { due ||= requestAnimationFrame(() => { due = 0; mark(); }); }, { passive: true }); mark();
 
   // Followings, read from each client's own public page on 29 Dec 2026
-  $('#faces').innerHTML = [['alexcosta', 'Alex Costa', '4.16M', 'YouTube'], ['ruri', 'Ruri Ohama', '1.55M', 'YouTube'], ['benkelly', 'Ben Kelly', '865K', 'Instagram'], ['jackcole', 'Jack Cole', '486K', 'YouTube'], ['camilo2', 'Camilo Castaneda', '158K', 'YouTube'], ['joshlyons', 'Josh Lyons', '151K', 'Instagram']]
-    .map(([i, n, f, on]) => `<li><img src="img/${i}.jpg" alt=""><b>${f}</b><span>${n}<small>${on}</small></span></li>`).join('');
+  $('#faces').innerHTML = [['alexcosta', 'Alex Costa', '4.16M', 'YouTube', '@alexcosta'], ['ruri', 'Ruri Ohama', '1.55M', 'YouTube', '@RuriOhama'], ['benkelly', 'Ben Kelly', '865K', 'Instagram', 'benkellyone'], ['jackcole', 'Jack Cole', '486K', 'YouTube', '@itsjackcole'], ['camilo2', 'Camilo Castaneda', '158K', 'YouTube', '@camicees'], ['joshlyons', 'Josh Lyons', '151K', 'Instagram', 'joshlyons.sales']]
+    .map(([i, n, f, on, at]) => `<li><a href="https://www.${on.toLowerCase()}.com/${at}" target="_blank" rel="noopener"><img src="img/${i}.jpg" alt=""><b>${f}</b><span>${n}<small>${on}</small></span></a></li>`).join('');
 
   // The four ads on the homepage. To swap one: take another name from the list in js/ads.js. All the work is on work.html.
-  const PICKS = ['ad-1000', 'ad-mntn', 'ad-141k', 'ad-harpos'];
+  const PICKS = ['ad-1000', 'k2o-routine', 'ad-141k', 'ad-harpos'];
   ADS.fill($('#reel'), PICKS.map(n => ADS.ads.find(a => a[0] === n)));
 
   const tube = $('.tube'), untube = () => { tube.querySelector('iframe')?.remove(); };

@@ -1,31 +1,23 @@
 // Every vertical ad, newest and strongest first, with its client. The homepage shows the four named in js/site.js (PICKS), work.html shows all.
 window.ADS = (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const F = 'Founders Ads', C = 'Create Scale', H = 'Harp OS', M = 'Harp Media', S = 'StreetConvos', D = 'Daylight Bucks', I = 'Street interviews';
+  const F = 'Founders Ads', H = 'Harp OS', M = 'Harp Media', S = 'StreetConvos', D = 'Daylight Bucks', I = 'Street interviews';
   const ads = [
     ['ad-1000', '1,000 ads of my own face', F],
-    ['ad-mntn', 'The halo effect', C],
     ['ad-141k', 'The $141K podcast clip', F],
     ['ad-harpos', 'Hire me for 50K', 'Harp OS'],
     ['ad-reps', 'Bad on camera is just not enough reps', F],
     ['ad-fatigue', 'Your ads are fatiguing', F],
-    ['ad-harder', 'Make it harder to buy', C],
-    ['ad-status', 'The future of health is status', C],
     ['hos-runs', 'What my agency runs on', H],
     ['ad-q1', 'Before you spend your Q1 budget', F],
     ['ad-comeback', 'Why customers never come back', F],
-    ['ad-idea', 'How to get an idea', C],
-    ['ad-same', 'Why does everyone look the same?', C],
     ['hos-courses', 'No more courses, just the system', H],
+    ['hos-window', 'Your whole agency, in one window', H],
     ['ad-500k', 'Stuck at 500K', F],
     ['ad-burnout', 'Why your ads keep burning out', F],
-    ['ad-three', 'Counting to three', C],
-    ['ad-past', 'Selling you the past', C],
     ['hos-problems', 'Every agency has the same two problems', H],
     ['ad-hiding', 'Hiding behind my brand', F],
     ['ad-advice', 'The advice that burned my budget', F],
-    ['ad-person', 'A brand is a person', C],
-    ['ad-ai', 'The fight against AI content is over', C],
     ['hos-yours', 'Built for us, now it’s yours', H],
     ['ad-face', 'Scared to be the face', F],
     ['ad-order', 'Order number 35,000', F],
@@ -56,5 +48,5 @@ window.ADS = (() => {
     // a tap starts the ad again from the top, with sound and the player
     box.querySelectorAll('.hear').forEach(b => { b.onclick = () => { const v = b.previousElementSibling; see.unobserve(v); near.unobserve(v); QUIET.drop(v); v.loop = v.muted = false; v.src = v.dataset.full; const ui = PLAYER(v, v.parentNode); v.play().catch(() => { }); ui.play.focus({ preventScroll: true }); b.remove(); }; });
   };
-  return { ads, fill, kinds: [F, C, H, I, S, M, D] };
+  return { ads, fill, kinds: [F, H, I, S, M, D] };
 })();
