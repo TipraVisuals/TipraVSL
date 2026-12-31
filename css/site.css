@@ -253,7 +253,7 @@ html:has(.works){background:var(--ink)}.works{background:var(--ink);min-height:1
 .faces li:nth-child(3){--k:.9;--x:-4px;--y:4px;left:max(12px,var(--v)*.07);top:49%;animation-duration:8s;animation-delay:-5s}
 .faces li:nth-child(5){--k:1.04;--x:5px;--y:3px;left:auto;right:calc(100% - var(--v) - 78px);top:86%;animation-duration:13s;animation-delay:-3s}
 .faces li:nth-child(4){--k:.9;--x:3px;--y:5px;left:auto;right:max(12px,var(--v)*.09);top:25%;animation-duration:9s;animation-delay:-7s}
-.faces li:nth-child(2){--k:1.14;--x:-3px;--y:6px;left:calc(100% - var(--v) - 40px);right:auto;top:57%;animation-duration:12s;animation-delay:-2s}
+.faces li:nth-child(2){--k:1.14;--x:-3px;--y:6px;left:min(100% - var(--v) + 16px,100% - 214px);right:auto;top:57%;animation-duration:12s;animation-delay:-2s}
 .faces li:nth-child(6){--k:.98;--x:-5px;--y:4px;left:auto;right:calc((var(--v) - 183px)*.3);top:71%;animation-duration:10s;animation-delay:-8s}}
 @media(min-width:1020px) and (max-width:1200px){.faces li:nth-child(1){--k:1.06;right:min(100% - var(--v) + 14px,100% - 198px)}.faces li:nth-child(4){top:33%}.faces li:nth-child(2){--k:1.06}}
 /* phones: one small line under the faces */
@@ -270,3 +270,5 @@ html:has(.works){background:var(--ink)}.works{background:var(--ink);min-height:1
 .reel div:has(>img){isolation:isolate}.reel div>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.reel div>img~video{position:relative;opacity:0}.reel div>img~video.up{opacity:1;transition:opacity .18s linear}.reel div>img~.vp video{opacity:1}
 /* laptop: the timeline only touches the edge of the vertical video, "this is covering too much of the short form" (Tipra, 31 Dec 2026). The gap of .svc plus 20px */
 @media(min-width:861px){.svc.short .kit{margin-left:calc(-20px - clamp(28px,4vw,64px))}}
+/* Tipra's VSL on top: before it runs the play button sits under the card in the still, so it covers neither the face nor the words */
+#watch .vp:not(.began) .vp-go{left:74%;top:86.5%}@media(max-width:860px){#watch .vp:not(.began) .vp-go{width:46px;height:46px;margin:-23px}#watch .vp:not(.began) .vp-go svg{width:20px}}

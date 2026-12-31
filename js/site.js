@@ -2,10 +2,11 @@
   const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // The first thing on the page: Tipra's own VSL. Until it is there the box shows the logo and one line.
+  // The first thing on the page: Tipra's own VSL (clients film, final of 1 Jan 2027). Phones get the light files ending in -s. Without src the box shows the logo and one line.
   // To put it in: the file in media/, its still in img/, then src, poster and name here. Sam's VSL is on the work page.
   // Outreach messages can link to tipravisuals.com/#watch
-  const VSL = { src: '', poster: '', label: '', name: '' };
+  const small = matchMedia('(max-width:860px)').matches;
+  const VSL = { src: small ? 'media/tipra-vsl-s.mp4?v=1' : 'media/tipra-vsl.mp4?v=1', poster: small ? 'img/tipra-vsl-s.webp' : 'img/tipra-vsl.webp', label: '', name: 'Tipra’s video for new clients, 1 minute 5 seconds' };
   $('#watch').innerHTML = VSL.src
     ? `<video controls playsinline preload="none" poster="${VSL.poster}" src="${VSL.src}" aria-label="${VSL.name}"></video>`
     : `<div class="soon">${$('.brand [data-logo]').innerHTML}<p>Our video is coming soon</p></div>`;
@@ -13,6 +14,8 @@
 
   $('#watch video')?.addEventListener('play', () => { const w = $('.whose'); if (w) w.style.visibility = 'hidden'; }, { once: true });
   all('video[controls]').forEach(v => PLAYER(v));
+  // when the VSL is over, its still comes back, so no button sits on Tipra's face
+  $('#watch video')?.addEventListener('ended', e => { const v = e.target; v.closest('.vp').classList.remove('began', 'runs', 'up'); v.load(); });
   // reviews on phones: a tapped one opens to full width, one at a time, the button in its corner makes it small again
   const light = matchMedia('(max-width:860px)'), phone = matchMedia('(max-width:599px)'), says = all('.say');
   const resize = (say, open) => {
