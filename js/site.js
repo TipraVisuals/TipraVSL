@@ -6,7 +6,7 @@
   // To put it in: the file in media/, its still in img/, then src, poster and name here. Sam's VSL is on the work page.
   // Outreach messages can link to tipravisuals.com/#watch
   const small = matchMedia('(max-width:860px)').matches;
-  const VSL = { src: small ? 'media/tipra-vsl-s.mp4?v=2' : 'media/tipra-vsl.mp4?v=2', poster: small ? 'img/tipra-vsl-s.webp' : 'img/tipra-vsl.webp', label: '', name: 'Tipra’s video for new clients, 1 minute 5 seconds' };
+  const VSL = { src: small ? 'media/tipra-vsl-s.mp4?v=3' : 'media/tipra-vsl.mp4?v=3', poster: small ? 'img/tipra-vsl-s.webp' : 'img/tipra-vsl.webp', label: '', name: 'Tipra’s video for new clients, 1 minute 5 seconds' };
   $('#watch').innerHTML = VSL.src
     ? `<video controls playsinline preload="none" poster="${VSL.poster}" src="${VSL.src}" aria-label="${VSL.name}"></video>`
     : `<div class="soon">${$('.brand [data-logo]').innerHTML}<p>Our video is coming soon</p></div>`;
